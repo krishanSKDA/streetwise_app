@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from streetwise.database import Database
 from streetwise.timestamps import iso_utc
 
+SERIES_DAYS = 30
+
 
 async def get_city_stats(db: Database, now: datetime) -> dict[str, int]:
     since = iso_utc(now - timedelta(days=30))
@@ -15,3 +17,29 @@ async def get_city_stats(db: Database, now: datetime) -> dict[str, int]:
         since,
     ) or {}
     return {key: int(row.get(key) or 0) for key in ("open", "fixed_30d", "fixed_total")}
+
+
+def _series_days(now: datetime) -> list[str]:
+    today = now.date()
+    return [(today - timedelta(days=offset)).isoformat() for offset in range(SERIES_DAYS - 1, -1, -1)]
+
+
+async def _count_by_day(db: Database, column: str, since: str, zone: str | None) -> dict[str, int]:
+    # column is "created_at" or "fixed_at", from our own code. Rejected reports are not
+    # counted as reports: they were not maintenance problems.
+    rows = await db.all(
+        f"""SELECT substr({column}, 1, 10) AS day, COUNT(*) AS n FROM reports
+            WHERE {column} >= ?1 AND status <> 'rejected' AND (?2 IS NULL OR zone_id = ?2)
+            GROUP BY day""",
+        since, zone,
+    )
+    return {row["day"]: int(row["n"]) for row in rows}
+
+
+async def get_daily_series(db: Database, now: datetime, zone: str | None) -> list[dict[str, object]]:
+    """Reports received and reports fixed on each of the last 30 days (UTC dates), oldest first.
+    Days with nothing are zeros, so the chart has no gaps."""
+    days = _series_days(now)
+    reported = await _count_by_day(db, "created_at", days[0], zone)
+    fixed = await _count_by_day(db, "fixed_at", days[0], zone)
+    return [{"date": day, "reported": reported.get(day, 0), "fixed": fixed.get(day, 0)} for day in days]

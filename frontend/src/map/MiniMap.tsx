@@ -27,7 +27,14 @@ export function MiniMap({ lat, lng, nearby }: Props) {
       marker.getElement().title = other.id;
     }
     new Marker({ color: COLORS.accent }).setLngLat([lng, lat]).addTo(map);
-    return () => map.remove();
+    // MapLibre measures its box once; the review layout can still be settling then
+    // (seen in a screenshot: only a narrow strip was drawn), so re-measure on every change.
+    const resize = new ResizeObserver(() => map.resize());
+    resize.observe(container.current!);
+    return () => {
+      resize.disconnect();
+      map.remove();
+    };
     // nearbyKey stands for nearby: a new array with the same reports should not rebuild the map.
   }, [lat, lng, nearbyKey]);
 

@@ -15,3 +15,5 @@ One line per run of the eval script (`scripts/eval.py`; runs before the Python p
 | 2026-10-25T13:42 | python port: rules (optimistic, see README) | 95% (38/40) | 92% (37/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |
 | 2026-10-25T13:44 | python port: gemma-4-26b prompt v3 (local) | 98% (39/40) | 78% (31/40) | 100% (10/10) | 70% (7/10) | 0 of 14 |
 | 2026-10-25T13:52 | LIVE python worker, gemma-4-26b prompt v3 | 98% (39/40) | 80% (32/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |
+| 2026-10-25T18:29 | final, live, gemma 4 26b | 98% (39/40) | 80% (32/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |
+| 2026-10-25T18:34 | timing check, live | 98% (39/40) | 80% (32/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |

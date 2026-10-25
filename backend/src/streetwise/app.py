@@ -14,6 +14,7 @@ def build_router() -> Router:
     router.add("GET", "/api/config", public.config)
     router.add("GET", "/api/zones", public.zones)
     router.add("GET", "/api/stats", public.stats)
+    router.add("GET", "/api/stats/daily", public.daily_stats)
     router.add("GET", "/api/reports", reports.list_reports)
     router.add("POST", "/api/reports", reports.create_report)
     router.add("GET", "/api/reports/{report_id}/follow", reports.follow_report)

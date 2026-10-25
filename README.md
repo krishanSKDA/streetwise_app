@@ -31,6 +31,7 @@ Live: https://streetwise.krishan-dev.workers.dev
 | `GET /api/config` | public | City name, map area, report types, sizes and counter names, from the settings table |
 | `GET /api/zones` | public | The zones with their status, pause reason and date |
 | `GET /api/stats` | public | Live totals: open, fixed in the last 30 days, fixed in total |
+| `GET /api/stats/daily?zone=` | public | The 30 day chart: reports and fixes per day, for the city or one zone |
 | `GET /api/reports?type=&zone=&status=` | public | Open reports and reports fixed in the last 30 days. Never anything waiting for a person, no tokens, no private fields |
 | `POST /api/reports` | public, 5 a minute per address | Create a report: checks, triage, routing; returns the id and the private follow link |
 | `GET /api/reports/{id}/follow?token=` | link holder | The follow page: status and each step with its time. A wrong token and an unknown id get the same 404 |
@@ -120,12 +121,14 @@ The model can be switched off, or swapped, in settings (`triage.model_enabled`, 
 
 Measured with `npm run eval -- --url <base url>` (or `--rules`). Every 4th report is held out. Full history: `backend/eval/history.md`.
 
-| Run | Type | Priority | Priority within 1 | Urgent (P4/P5) published without a person |
-|---|---|---|---|---|
-| Live, Gemma 4 26B, all 40 | 98% | 80% | 95% | 0 of 14 |
-| Live, Gemma 4 26B, hold-out 10 | 100% | 80% | 90% | 0 of 4 |
+Final runs, live, Gemma 4 26B (two runs on 25 October UTC gave the same scores):
 
-Priority varies between 75% and 80% across runs at temperature 0.
+| Set | Type | Priority | Priority within 1 | Urgent (P4/P5) published without a person |
+|---|---|---|---|---|
+| All 40 | 98% (39/40) | 80% (32/40) | 95% (38/40) | 0 of 14 |
+| Hold-out 10 | 100% (10/10) | 80% (8/10) | 90% (9/10) | 0 of 4 |
+
+Priority varied between 75% and 80% across earlier runs at temperature 0. **Every priority miss is too high, never too low** (8 of 8). The model errs toward caution, so mistakes send a report to a person instead of hiding an urgent one.
 
 Models compared on the same prompt (all 40): Llama 3.3 70B scored 100% type and 70% priority, but published one P4 hazard without a person and costs about 4 times as much. Llama 4 Scout scored 100% type, 70% priority and was the fastest. Gemma was chosen for the best priority accuracy and the lowest cost per call on the free allowance.
 
@@ -133,13 +136,17 @@ Models compared on the same prompt (all 40): Llama 3.3 70B scored 100% type and 
 
 ### Three reports it gets wrong
 
-_To be finalised with the last eval run._ Candidates from the current runs:
+From the final run:
 
-- **r-0135 "Bin lid broken at the bus stand"**: expected P1, model says P4. The model treats "bus stand" as a hazard location even though a broken lid cannot hurt anyone.
-- **r-0120 "Storm drain grate missing, water and a big open hole"**: expected flooding, model says pothole. Both are defensible; the label treats drain fittings as flooding, the model reads "open hole" as road damage.
-- **r-0128 "Pothole at the roundabout, motorbikes braking hard"**: expected P3, model says P4. It reads hard braking as a near accident.
+- **r-0135 "Bin lid broken at the bus stand"**: expected P1, got P4. The priority scale says a hazard at a bus stop is P4, and the model applies that to the place rather than the danger: a broken lid cannot hurt anyone. r-0101 ("Bags dumped behind the bus shelter", P2 → P4) is the same mistake. The prompt's guide explains the scale; it does not yet say "the place only matters if the thing is a hazard". I left the prompt alone rather than tune it to these two labelled reports.
+- **r-0120 "Storm drain grate missing, water and a big open hole"**: expected flooding, got pothole (both P5). The only type miss. Both readings are defensible: the label files drain fittings under flooding, the model reads "open hole" as road damage. The priority, which decides the route, is right.
+- **r-0128 "Pothole at the roundabout, motorbikes braking hard"**: expected P3, got P4. The model reads hard braking as a near accident, which the scale puts at P4. Over-cautious, and it only costs a person's review.
 
 The model's confidence is almost always 0.8 to 1.0, so the confidence rule rarely sends anything to a person. High priority does that work instead.
+
+### Response time
+
+The model's time is capped by the budget: 4.5 s per attempt, one retry, 7.5 s in all, then the keyword rules. This was checked on the real runtime: with the timeout set to 0.5 s, each attempt stopped at 0.51 s and the report fell back to rules. In the final live runs the Worker's own wall time (from `wrangler tail`) peaked at 6.8 s, and the slowest call measured from my machine took 7.0 s. In one earlier run, four calls in a row took 10.5 to 15.5 s from my machine, although each was answered by the model inside the budget. That extra time was outside the Worker (the network or Cloudflare starting the Worker), so it cannot be fixed in code; it did not happen again.
 
 ## Decisions
 
@@ -161,6 +168,8 @@ The model's confidence is almost always 0.8 to 1.0, so the confidence rule rarel
 - **Example data is flagged** with `is_example = 1`; the list and the card label it.
 - **The map page loads lazily.** The follow page does not download MapLibre, so a citizen's private link opens fast on a weak connection.
 - **Every network call from the browser has a timeout.** Reads retry once on a network failure; writes never retry, so a slow connection cannot send the same report twice.
+
+- **The 30 day chart is plain SVG**, no chart library: two lines (reported, fixed), one axis, a hover and keyboard readout, direct line labels, a legend and a table view with the same numbers. It sits closed under the totals and loads only when opened, so the first view stays light. The two series colours were checked with a colour-blindness validator against the dark panel. Today's segment is dashed and its readout says "so far", because a day that is not over always looks like a drop. Rejected reports are not counted as reports.
 
 ### Staff area
 
@@ -186,4 +195,18 @@ The model's confidence is almost always 0.8 to 1.0, so the confidence rule rarel
 
 ## What is missing
 
-_To be written._
+- **Bonus items: not built.** No replay slider, weekly AI summary, forecast or deploy-from-GitHub. Updates use polling (every 10 seconds on the map), not live push.
+- **The model reads the text only.** The photo is stored and shown to staff, but not sent to the model, and the contract's `photo_url` is accepted and ignored.
+- **Duplicates are word overlap.** Two reports of the same pothole in different words, or in Sinhala and English, are not matched. Duplicates are offered to staff; the citizen is not told at report time.
+- **Chart days are UTC dates**, not Colombo days: settings have no time zone yet. A report at 3 am in Colombo counts on the previous day.
+- **No password reset by email.** The free stack has no email service; an admin sets a new password on the People screen.
+- **No paging.** The audit log shows the last 300 entries, the public list at most 1,000 reports.
+- **No frontend unit tests.** The frontend is checked by the TypeScript compiler and by screenshots at laptop and 390 px width (headless Edge through the DevTools protocol), not by automated tests. The backend has 250 tests.
+- **Rate limits are per address**, so people behind one shared mobile address share the 5 reports a minute.
+- **New settings reach open pages on their next load.** The map reads type names and counter names once when it opens.
+- **English only** on screen. The keyword rules know some Sinhala and Tamil words; the screens do not.
+- **A fixed report cannot be reopened.** A new report about the same place starts again.
+
+## Logins for marking
+
+_To be added: 1 staff and 1 admin account made only for marking._

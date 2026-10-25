@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { api } from "../../api";
 import { EmptyState, ErrorState, PriorityBadge, Skeleton } from "../../components/bits";
 import { STATUS_NAMES, timeAgo, typeLabels } from "../../format";
 import type { CityConfig } from "../../types";
@@ -11,13 +12,13 @@ import type { QueueItem, QueueReason } from "../types";
 const REFRESH_MS = 15_000;
 const REASONS = Object.keys(REASON_NAMES) as QueueReason[];
 
-function QueueRow({ item, label }: { item: QueueItem; label: string }) {
+function QueueRow({ item, label, zone }: { item: QueueItem; label: string; zone: string }) {
   return (
     <Link to={`/staff/review/${encodeURIComponent(item.id)}`} className="report-row">
       <PriorityBadge priority={item.priority} />
       <span className="report-row-main">
         <span className="report-row-title">
-          {label} <span className="muted">· {item.zone} · {timeAgo(item.created_at)}</span>
+          {label} <span className="muted">· {zone} · {timeAgo(item.created_at)}</span>
           {item.status !== "needs_review" && <span className="tag">{STATUS_NAMES[item.status]}</span>}
         </span>
         <span className="report-row-text">{item.text}</span>
@@ -33,6 +34,8 @@ function QueueRow({ item, label }: { item: QueueItem; label: string }) {
 
 export function QueuePage({ config }: { config: CityConfig }) {
   const queue = usePolling(staffApi.queue, REFRESH_MS);
+  const zones = usePolling(api.zones, 5 * 60_000);
+  const zoneNames = useMemo(() => Object.fromEntries((zones.data ?? []).map((z) => [z.id, z.name])), [zones.data]);
   const [reason, setReason] = useState<QueueReason | null>(null);
   const labels = useMemo(() => typeLabels(config.report_types), [config]);
   const counts = queue.data?.counts;
@@ -71,7 +74,7 @@ export function QueuePage({ config }: { config: CityConfig }) {
         <ul className="report-list">
           {items.map((item) => (
             <li key={item.id}>
-              <QueueRow item={item} label={labels[item.type] ?? item.type} />
+              <QueueRow item={item} label={labels[item.type] ?? item.type} zone={zoneNames[item.zone] ?? item.zone} />
             </li>
           ))}
         </ul>

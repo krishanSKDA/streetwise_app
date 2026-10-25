@@ -4,6 +4,12 @@
 
 - Claude Code (Opus) in VS Code: reading the starter pack, scaffolding, drafting code and tests, running the eval. I reviewed each change before committing.
 
+## Three places the AI was wrong
+
+1. **It inflated the accuracy score.** The priority prompt it wrote had examples in brackets that were near copies of labelled reports ("dumped bags", "a broken lid"), which lifted priority accuracy from about 78% to 85%. I found it reading the misses: the "fixed" reports matched the examples word for word. The examples were replaced with ones not in the labelled set, and the README reports the honest number. The same check caught the eval script claiming "14 of 14 urgent reports published" because it hard-coded the route.
+2. **It trusted SQLite to behave like D1.** Nulls inside D1 rows reach Python as `jsnull`, not `None`, so `reviewed_by is None` was false and all 240 example reports said "Checked by staff". All tests passed, because SQLite returns a real `None`. I spotted it in the live API output. `cloudflare.py` now converts every nested `jsnull`, and `scripts/smoke.py` checks for it against the running site after each deploy.
+3. **It assumed the standard library was complete.** The plan hashed passwords with `hashlib.pbkdf2_hmac`, which the Workers Python runtime does not have. A probe Worker showed this before any code was written. Production now uses Web Crypto, and a test pins that it gives the same bytes as `hashlib`.
+
 ## Running log
 
 Kept as I go, so the final write-up uses real events, not remembered ones.
@@ -34,6 +40,9 @@ Kept as I go, so the final write-up uses real events, not remembered ones.
 | Day 1 | Imported the review screen's small map directly | Weak: MapLibre (1 MB) then loaded with every staff screen, not just the review | Seen in the build output. The small map is now lazy-loaded |
 | Day 1 | Read a 2.2 s sign-in time as slow password hashing | Wrong: Python's `urllib` on Windows tries IPv6 for `localhost` first, which cost about 2 s | The server log said 110 ms and curl to the same server said 0.3 s. Live, `wrangler tail` measured 20 to 27 ms CPU per sign-in |
 | Day 1 | Ordered the audit log by time only | Weak: events written in the same millisecond (received, triaged, status) came back in no fixed order | A test that relied on the order made it visible. The query adds the event id as a tie-breaker |
+| Day 2 | Drew the 30 day chart with today as a normal day | **Wrong: today is not over, so both lines dived at the end**, which reads as a sudden drop. The axis also showed "7.5" reports | Seen by rendering the chart and looking at it, as the chart checklist requires. Today's segment is now dashed and says "so far"; the axis uses whole numbers |
+| Day 2 | Created the review screen's small map once, at its first size | Wrong: the layout was still settling, so only a narrow strip of the map was drawn | A screenshot of the review screen showed it. The map now re-measures itself when its box changes size |
+| Day 2 | Showed zone ids ("Z-02") in the staff queue | Weak: staff think in names | Seen in the same screenshots; the queue now shows zone names |
 
 ## The part I wrote myself
 

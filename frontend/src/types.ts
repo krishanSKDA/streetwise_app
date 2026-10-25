@@ -45,6 +45,12 @@ export interface Stats {
   fixed_total: number;
 }
 
+export interface DailyCount {
+  date: string; // YYYY-MM-DD, a UTC day
+  reported: number;
+  fixed: number;
+}
+
 export interface CreatedReport {
   id: string;
   follow_url: string;

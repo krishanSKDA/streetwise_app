@@ -7,6 +7,7 @@ import { ReportCard } from "../components/ReportCard";
 import { ReportForm } from "../components/ReportForm";
 import { ReportList } from "../components/ReportList";
 import { Totals } from "../components/Totals";
+import { TrendChart } from "../components/TrendChart";
 import { ZoneNotices } from "../components/ZoneNotices";
 import { MapView, type Pin } from "../map/MapView";
 import type { CityConfig, PublicReport } from "../types";
@@ -100,6 +101,7 @@ export function MapPage({ config }: { config: CityConfig }) {
       <aside className="panel" aria-label="Reports">
         <Brand city={config.city} />
         <Totals stats={stats.data} labels={config.metrics} error={stats.error} />
+        <TrendChart zones={zones.data ?? []} />
         <ZoneNotices zones={zones.data ?? []} />
 
         {reporting ? (

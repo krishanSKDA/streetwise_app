@@ -60,7 +60,8 @@ export function describe(event: ReportEvent, labels: Labels): string {
       return `${statusName(event.old_value)} → ${statusName(event.new_value)}${event.note ? `: ${event.note}` : ""}`;
     case "edited": {
       const show = event.field === "type" ? label : (value: string | null) => value ?? "nothing";
-      return `${event.field} changed from ${show(event.old_value)} to ${show(event.new_value)}`;
+      const field = event.field ? event.field[0].toUpperCase() + event.field.slice(1) : "A field";
+      return `${field} changed from ${show(event.old_value)} to ${show(event.new_value)}`;
     }
     case "reviewed":
       return event.note ?? "Checked";
