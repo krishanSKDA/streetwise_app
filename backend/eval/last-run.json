@@ -1,0 +1,1155 @@
+{
+  "label": "LIVE gemma-4-26b prompt v3",
+  "stamp": "2026-10-25T10:59:58.503Z",
+  "rows": [
+    {
+      "set": "all 40",
+      "type": "98% (39/40)",
+      "priority": "75% (30/40)",
+      "priority ±1": "95% (38/40)",
+      "size": "55% (22/40)",
+      "zone": "100% (40/40)",
+      "urgent published": "0 of 14"
+    },
+    {
+      "set": "tune 30",
+      "type": "97% (29/30)",
+      "priority": "77% (23/30)",
+      "priority ±1": "97% (29/30)",
+      "size": "53% (16/30)",
+      "zone": "100% (30/30)",
+      "urgent published": "0 of 10"
+    },
+    {
+      "set": "hold-out 10",
+      "type": "100% (10/10)",
+      "priority": "70% (7/10)",
+      "priority ±1": "90% (9/10)",
+      "size": "60% (6/10)",
+      "zone": "100% (10/10)",
+      "urgent published": "0 of 4"
+    }
+  ],
+  "outcomes": [
+    {
+      "report": {
+        "id": "r-0100",
+        "text": "Water lying in the playground for a week, mosquitoes breeding",
+        "lat": 6.9083,
+        "lng": 79.90885,
+        "reported_at": "2026-10-22T19:04+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "medium",
+          "priority": 3,
+          "zone": "Z-06"
+        }
+      },
+      "result": {
+        "id": "r-0100",
+        "type": "flooding",
+        "size": "small",
+        "priority": 3,
+        "zone": "Z-06",
+        "confidence": 0.9,
+        "reason": "Standing water in a playground creates a health risk due to mosquito breeding.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1154
+    },
+    {
+      "report": {
+        "id": "r-0101",
+        "text": "Bags dumped behind the bus shelter",
+        "lat": 6.93251,
+        "lng": 79.84895,
+        "reported_at": "2026-10-21T16:03+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "medium",
+          "priority": 2,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0101",
+        "type": "rubbish",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-01",
+        "confidence": 0.9,
+        "reason": "Waste near a bus stop is a hazard to commuters.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1555
+    },
+    {
+      "report": {
+        "id": "r-0102",
+        "text": "One lamp out in the quiet lane behind the flats",
+        "lat": 6.88911,
+        "lng": 79.8638,
+        "reported_at": "2026-10-24T13:34+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "small",
+          "priority": 2,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0102",
+        "type": "street_light",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "Single lamp out on a low-traffic back street.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1819
+    },
+    {
+      "report": {
+        "id": "r-0103",
+        "text": "Burning rubbish next to the houses, thick smoke",
+        "lat": 6.89592,
+        "lng": 79.87897,
+        "reported_at": "2026-10-23T13:29+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0103",
+        "type": "rubbish",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-05",
+        "confidence": 1,
+        "reason": "Burning rubbish near homes poses a fire risk and health hazard.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 2018
+    },
+    {
+      "report": {
+        "id": "r-0104",
+        "text": "Wathura full on the road near the station, cannot cross",
+        "lat": 6.91037,
+        "lng": 79.88234,
+        "reported_at": "2026-10-24T16:13+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "large",
+          "priority": 5,
+          "zone": "Z-03"
+        }
+      },
+      "result": {
+        "id": "r-0104",
+        "type": "flooding",
+        "size": "medium",
+        "priority": 5,
+        "zone": "Z-03",
+        "confidence": 1,
+        "reason": "Deep water blocking passage near a station is a high danger/blockage.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1998
+    },
+    {
+      "report": {
+        "id": "r-0105",
+        "text": "Can you tell me the bus timetable to Kandy?",
+        "lat": 6.87814,
+        "lng": 79.86304,
+        "reported_at": "2026-10-24T09:30+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "not_relevant",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0105",
+        "type": "not_relevant",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "The report is a question about bus timetables, not a maintenance issue.",
+        "route": "reject",
+        "triaged_by": "model"
+      },
+      "ms": 1813
+    },
+    {
+      "report": {
+        "id": "r-0106",
+        "text": "Live wire sparking from the lamp post near the bus stand",
+        "lat": 6.94363,
+        "lng": 79.85724,
+        "reported_at": "2026-10-22T03:15+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "large",
+          "priority": 5,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0106",
+        "type": "street_light",
+        "size": "small",
+        "priority": 5,
+        "zone": "Z-01",
+        "confidence": 1,
+        "reason": "Live wires pose immediate danger to people, especially near a bus stop.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1554
+    },
+    {
+      "report": {
+        "id": "r-0107",
+        "text": "Street light stays on all day, wasting power",
+        "lat": 6.91221,
+        "lng": 79.87825,
+        "reported_at": "2026-10-21T01:50+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-03"
+        }
+      },
+      "result": {
+        "id": "r-0107",
+        "type": "street_light",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-03",
+        "confidence": 1,
+        "reason": "Single lamp staying on during the day is a minor nuisance/inefficiency.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 2951
+    },
+    {
+      "report": {
+        "id": "r-0108",
+        "text": "Street lights on the hospital road all out tonight",
+        "lat": 6.89355,
+        "lng": 79.88056,
+        "reported_at": "2026-10-23T05:09+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0108",
+        "type": "street_light",
+        "size": "medium",
+        "priority": 4,
+        "zone": "Z-05",
+        "confidence": 1,
+        "reason": "Street lights out on a hospital road creates a high risk of injury/accidents near a sensitive site.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 2648
+    },
+    {
+      "report": {
+        "id": "r-0109",
+        "text": "Lost my wallet near the station, did anyone find it?",
+        "lat": 6.938,
+        "lng": 79.85137,
+        "reported_at": "2026-10-20T21:15+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "not_relevant",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0109",
+        "type": "not_relevant",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-01",
+        "confidence": 1,
+        "reason": "Lost property is not a city maintenance issue.",
+        "route": "reject",
+        "triaged_by": "model"
+      },
+      "ms": 1959
+    },
+    {
+      "report": {
+        "id": "r-0110",
+        "text": "Bumps on the side road from the old repair, cars scraping",
+        "lat": 6.89024,
+        "lng": 79.88693,
+        "reported_at": "2026-10-22T13:42+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "small",
+          "priority": 2,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0110",
+        "type": "pothole",
+        "size": "medium",
+        "priority": 3,
+        "zone": "Z-05",
+        "confidence": 0.9,
+        "reason": "Uneven road surface causing vehicle damage on a side road.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1948
+    },
+    {
+      "report": {
+        "id": "r-0111",
+        "text": "Nails and metal scraps across the road from a truck",
+        "lat": 6.90858,
+        "lng": 79.86915,
+        "reported_at": "2026-10-22T22:57+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-03"
+        }
+      },
+      "result": {
+        "id": "r-0111",
+        "type": "rubbish",
+        "size": "medium",
+        "priority": 4,
+        "zone": "Z-03",
+        "confidence": 0.9,
+        "reason": "Sharp debris on a road poses a risk of injury or tire damage.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 2178
+    },
+    {
+      "report": {
+        "id": "r-0112",
+        "text": "Lights very dim on the railway underpass, hard to see the steps",
+        "lat": 6.8974,
+        "lng": 79.86557,
+        "reported_at": "2026-10-24T00:46+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "medium",
+          "priority": 3,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0112",
+        "type": "street_light",
+        "size": "medium",
+        "priority": 3,
+        "zone": "Z-04",
+        "confidence": 0.9,
+        "reason": "Dim lighting in a pedestrian underpass is a safety hazard on a transit route.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 787
+    },
+    {
+      "report": {
+        "id": "r-0113",
+        "text": "Shop owner was rude to me",
+        "lat": 6.89112,
+        "lng": 79.8605,
+        "reported_at": "2026-10-24T22:15+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "not_relevant",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0113",
+        "type": "not_relevant",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "Complaint about a person is not a city maintenance issue.",
+        "route": "reject",
+        "triaged_by": "model"
+      },
+      "ms": 1214
+    },
+    {
+      "report": {
+        "id": "r-0114",
+        "text": "Water rising toward the school entrance, children waiting outside",
+        "lat": 6.92489,
+        "lng": 79.87792,
+        "reported_at": "2026-10-24T20:44+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-03"
+        }
+      },
+      "result": {
+        "id": "r-0114",
+        "type": "flooding",
+        "size": "medium",
+        "priority": 4,
+        "zone": "Z-03",
+        "confidence": 1,
+        "reason": "Rising water near a school entrance poses a hazard to children.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1784
+    },
+    {
+      "report": {
+        "id": "r-0115",
+        "text": "Test test 123",
+        "lat": 6.87161,
+        "lng": 79.86243,
+        "reported_at": "2026-10-23T08:36+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "not_relevant",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0115",
+        "type": "not_relevant",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "The report is a test and contains no maintenance issue.",
+        "route": "reject",
+        "triaged_by": "model"
+      },
+      "ms": 1951
+    },
+    {
+      "report": {
+        "id": "r-0116",
+        "text": "I want to apply for a job at the council",
+        "lat": 6.88408,
+        "lng": 79.88042,
+        "reported_at": "2026-10-20T12:36+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "not_relevant",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0116",
+        "type": "not_relevant",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-05",
+        "confidence": 1,
+        "reason": "The report is a job request, which is not a maintenance issue.",
+        "route": "reject",
+        "triaged_by": "model"
+      },
+      "ms": 1383
+    },
+    {
+      "report": {
+        "id": "r-0117",
+        "text": "Old mattress dumped in the lane",
+        "lat": 6.89347,
+        "lng": 79.86532,
+        "reported_at": "2026-10-21T07:25+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "medium",
+          "priority": 2,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0117",
+        "type": "rubbish",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "Single item of dumped waste in a lane.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1407
+    },
+    {
+      "report": {
+        "id": "r-0118",
+        "text": "Small crack getting bigger near the school gate, kids walk over it every day",
+        "lat": 6.93311,
+        "lng": 79.84807,
+        "reported_at": "2026-10-20T21:14+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "small",
+          "priority": 4,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0118",
+        "type": "pothole",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-01",
+        "confidence": 1,
+        "reason": "Crack near a school gate poses a hazard to children walking.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1451
+    },
+    {
+      "report": {
+        "id": "r-0119",
+        "text": "Bridge railing missing a section over the canal, a drop of 3 metres",
+        "lat": 6.93787,
+        "lng": 79.85414,
+        "reported_at": "2026-10-21T03:38+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "large",
+          "priority": 5,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0119",
+        "type": "pothole",
+        "size": "small",
+        "priority": 5,
+        "zone": "Z-01",
+        "confidence": 1,
+        "reason": "Missing railing over a 3m drop is an immediate danger to people.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 847
+    },
+    {
+      "report": {
+        "id": "r-0120",
+        "text": "Storm drain grate missing, water and a big open hole",
+        "lat": 6.88397,
+        "lng": 79.86003,
+        "reported_at": "2026-10-20T19:26+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "medium",
+          "priority": 5,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0120",
+        "type": "pothole",
+        "size": "small",
+        "priority": 5,
+        "zone": "Z-04",
+        "confidence": 0.9,
+        "reason": "Missing grate creates an open hole/drop that poses immediate danger to people.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 2245
+    },
+    {
+      "report": {
+        "id": "r-0121",
+        "text": "Rotting food dumped behind the restaurant, rats in the daytime",
+        "lat": 6.93899,
+        "lng": 79.85695,
+        "reported_at": "2026-10-22T01:40+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "medium",
+          "priority": 3,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0121",
+        "type": "rubbish",
+        "size": "medium",
+        "priority": 3,
+        "zone": "Z-01",
+        "confidence": 1,
+        "reason": "Rotting waste and daytime rat activity pose a significant health risk.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1891
+    },
+    {
+      "report": {
+        "id": "r-0122",
+        "text": "Market bins overflowing into the drain",
+        "lat": 6.91158,
+        "lng": 79.89518,
+        "reported_at": "2026-10-22T17:10+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "large",
+          "priority": 3,
+          "zone": "Z-06"
+        }
+      },
+      "result": {
+        "id": "r-0122",
+        "type": "rubbish",
+        "size": "medium",
+        "priority": 3,
+        "zone": "Z-06",
+        "confidence": 0.9,
+        "reason": "Overflowing waste in a market area is a health risk and needs attention.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 2434
+    },
+    {
+      "report": {
+        "id": "r-0123",
+        "text": "Flood water reaching the clinic steps, patients waiting",
+        "lat": 6.92582,
+        "lng": 79.85199,
+        "reported_at": "2026-10-20T12:27+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-02"
+        }
+      },
+      "result": {
+        "id": "r-0123",
+        "type": "flooding",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-02",
+        "confidence": 1,
+        "reason": "Water rising toward a healthcare facility poses a risk to vulnerable patients.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 807
+    },
+    {
+      "report": {
+        "id": "r-0124",
+        "text": "Broken glass spread across the footpath",
+        "lat": 6.92311,
+        "lng": 79.85398,
+        "reported_at": "2026-10-22T20:48+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "small",
+          "priority": 3,
+          "zone": "Z-02"
+        }
+      },
+      "result": {
+        "id": "r-0124",
+        "type": "rubbish",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-02",
+        "confidence": 0.9,
+        "reason": "Sharp debris on a pedestrian path poses a risk of injury.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 2305
+    },
+    {
+      "report": {
+        "id": "r-0125",
+        "text": "Lamp at the steps has been off for 3 nights",
+        "lat": 6.88439,
+        "lng": 79.8577,
+        "reported_at": "2026-10-23T21:02+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "small",
+          "priority": 2,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0125",
+        "type": "street_light",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "Single lamp out on a minor path/steps.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1817
+    },
+    {
+      "report": {
+        "id": "r-0126",
+        "text": "Manhole cover missing on the pavement, open hole about half a metre",
+        "lat": 6.90934,
+        "lng": 79.9138,
+        "reported_at": "2026-10-24T15:44+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "medium",
+          "priority": 5,
+          "zone": "Z-06"
+        }
+      },
+      "result": {
+        "id": "r-0126",
+        "type": "pothole",
+        "size": "small",
+        "priority": 5,
+        "zone": "Z-06",
+        "confidence": 1,
+        "reason": "An open hole in a pavement is an immediate danger to pedestrians.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 2666
+    },
+    {
+      "report": {
+        "id": "r-0127",
+        "text": "Uneven patch after the pipe works, bikes swerving around it",
+        "lat": 6.91563,
+        "lng": 79.85401,
+        "reported_at": "2026-10-20T15:52+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "medium",
+          "priority": 3,
+          "zone": "Z-02"
+        }
+      },
+      "result": {
+        "id": "r-0127",
+        "type": "pothole",
+        "size": "small",
+        "priority": 3,
+        "zone": "Z-02",
+        "confidence": 0.9,
+        "reason": "Uneven road surface causing cyclists to swerve on a route.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 2020
+    },
+    {
+      "report": {
+        "id": "r-0128",
+        "text": "Pothole at the roundabout, motorbikes braking hard",
+        "lat": 6.90662,
+        "lng": 79.86016,
+        "reported_at": "2026-10-20T17:35+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "medium",
+          "priority": 3,
+          "zone": "Z-02"
+        }
+      },
+      "result": {
+        "id": "r-0128",
+        "type": "pothole",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-02",
+        "confidence": 0.9,
+        "reason": "Hazard causing near-misses/hard braking for motorcyclists at a junction.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1628
+    },
+    {
+      "report": {
+        "id": "r-0129",
+        "text": "Someone left a chair on the pavement",
+        "lat": 6.91484,
+        "lng": 79.91232,
+        "reported_at": "2026-10-24T16:36+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-06"
+        }
+      },
+      "result": {
+        "id": "r-0129",
+        "type": "rubbish",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-06",
+        "confidence": 0.8,
+        "reason": "Single item of loose debris/waste on a pavement.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1255
+    },
+    {
+      "report": {
+        "id": "r-0130",
+        "text": "Deep pothole right at the bus stop, a scooter nearly fell this morning",
+        "lat": 6.90764,
+        "lng": 79.89686,
+        "reported_at": "2026-10-24T22:52+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-06"
+        }
+      },
+      "result": {
+        "id": "r-0130",
+        "type": "pothole",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-06",
+        "confidence": 1,
+        "reason": "Hazard at a bus stop that caused a near accident.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1319
+    },
+    {
+      "report": {
+        "id": "r-0131",
+        "text": "Little dip in the road by the shop, only noticeable in the rain",
+        "lat": 6.89871,
+        "lng": 79.89299,
+        "reported_at": "2026-10-24T04:09+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0131",
+        "type": "pothole",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-05",
+        "confidence": 0.9,
+        "reason": "Minor road surface unevenness that is only slightly noticeable.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1509
+    },
+    {
+      "report": {
+        "id": "r-0132",
+        "text": "Road eka full broken near the junction, three wheelers jumping",
+        "lat": 6.9108,
+        "lng": 79.88328,
+        "reported_at": "2026-10-24T04:03+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "medium",
+          "priority": 3,
+          "zone": "Z-03"
+        }
+      },
+      "result": {
+        "id": "r-0132",
+        "type": "pothole",
+        "size": "large",
+        "priority": 4,
+        "zone": "Z-03",
+        "confidence": 0.9,
+        "reason": "Large area of road damage near a junction causing drivers to maneuver dangerously.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1878
+    },
+    {
+      "report": {
+        "id": "r-0133",
+        "text": "Underpass filling with water, a car stalled inside",
+        "lat": 6.91255,
+        "lng": 79.86185,
+        "reported_at": "2026-10-21T08:44+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "large",
+          "priority": 5,
+          "zone": "Z-02"
+        }
+      },
+      "result": {
+        "id": "r-0133",
+        "type": "flooding",
+        "size": "medium",
+        "priority": 5,
+        "zone": "Z-02",
+        "confidence": 1,
+        "reason": "Deep water in an underpass causing vehicle stalling is an immediate danger.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1859
+    },
+    {
+      "report": {
+        "id": "r-0134",
+        "text": "Pothole filled with water outside the hospital entrance, ambulances slowing down",
+        "lat": 6.92437,
+        "lng": 79.87199,
+        "reported_at": "2026-10-20T10:26+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "pothole",
+          "size": "medium",
+          "priority": 4,
+          "zone": "Z-03"
+        }
+      },
+      "result": {
+        "id": "r-0134",
+        "type": "pothole",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-03",
+        "confidence": 1,
+        "reason": "Hazard near a hospital entrance causing vehicles to slow down.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 844
+    },
+    {
+      "report": {
+        "id": "r-0135",
+        "text": "Bin lid broken at the bus stand",
+        "lat": 6.93894,
+        "lng": 79.85249,
+        "reported_at": "2026-10-20T08:49+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "rubbish",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-01"
+        }
+      },
+      "result": {
+        "id": "r-0135",
+        "type": "rubbish",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-01",
+        "confidence": 0.9,
+        "reason": "Broken bin at a bus stop is a hazard for people in a high-traffic area.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 1979
+    },
+    {
+      "report": {
+        "id": "r-0136",
+        "text": "Road slightly wet near the tap stand all day",
+        "lat": 6.8847,
+        "lng": 79.89363,
+        "reported_at": "2026-10-20T13:59+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0136",
+        "type": "flooding",
+        "size": "small",
+        "priority": 1,
+        "zone": "Z-05",
+        "confidence": 0.8,
+        "reason": "Standing water near a tap stand is likely a minor leak or drainage issue.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1240
+    },
+    {
+      "report": {
+        "id": "r-0137",
+        "text": "Light flickering at the library corner but still on",
+        "lat": 6.89726,
+        "lng": 79.87031,
+        "reported_at": "2026-10-24T19:52+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "small",
+          "priority": 1,
+          "zone": "Z-04"
+        }
+      },
+      "result": {
+        "id": "r-0137",
+        "type": "street_light",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-04",
+        "confidence": 1,
+        "reason": "Single lamp flickering on a back street/corner is a minor nuisance.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1424
+    },
+    {
+      "report": {
+        "id": "r-0138",
+        "text": "Drain cover blocked with leaves, water slow to go down",
+        "lat": 6.89774,
+        "lng": 79.87328,
+        "reported_at": "2026-10-21T15:01+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "flooding",
+          "size": "small",
+          "priority": 2,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0138",
+        "type": "flooding",
+        "size": "small",
+        "priority": 2,
+        "zone": "Z-05",
+        "confidence": 0.9,
+        "reason": "Blocked drain causing slow water drainage is a minor maintenance issue.",
+        "route": "publish",
+        "triaged_by": "model"
+      },
+      "ms": 1574
+    },
+    {
+      "report": {
+        "id": "r-0139",
+        "text": "Street light out near the bus halt, 2 weeks now",
+        "lat": 6.88485,
+        "lng": 79.88638,
+        "reported_at": "2026-10-24T11:06+05:30",
+        "photo_url": null,
+        "expected": {
+          "type": "street_light",
+          "size": "small",
+          "priority": 3,
+          "zone": "Z-05"
+        }
+      },
+      "result": {
+        "id": "r-0139",
+        "type": "street_light",
+        "size": "small",
+        "priority": 4,
+        "zone": "Z-05",
+        "confidence": 1,
+        "reason": "Street light out near a bus stop is a hazard for commuters.",
+        "route": "needs_approval",
+        "triaged_by": "model"
+      },
+      "ms": 869
+    }
+  ]
+}

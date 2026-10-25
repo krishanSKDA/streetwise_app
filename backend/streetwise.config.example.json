@@ -57,7 +57,9 @@
     ]
   },
   "triage": {
-    "model_timeout_ms": 8000,
+    "model_enabled": true,
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "model_timeout_ms": 4500,
     "model_retries": 1
   }
 }

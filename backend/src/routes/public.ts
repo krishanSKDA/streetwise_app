@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { getCityStats } from "../db/stats";
-import { listZones } from "../db/zones";
+import { getCityStats } from "../db/stats.ts";
+import { listZones } from "../db/zones.ts";
 
 export const publicRoutes = new Hono<{ Bindings: Env }>();
 
