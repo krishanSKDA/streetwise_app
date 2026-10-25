@@ -1,0 +1,48 @@
+:root {
+  --bg: #111418;
+  --panel: #15181d;
+  --text: #f2f4f7;
+  --muted: #8a919c;
+  --accent: #2466e8;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.totals div {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.totals dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.totals dd {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
