@@ -14,9 +14,25 @@ Live: https://streetwise.krishan-dev.workers.dev
 | `backend/src/streetwise/triage/` | Triage: request checks, prompt, model call, output checks, keyword fallback, routing rules |
 | `backend/src/streetwise/cloudflare.py` | The only module that touches the JavaScript runtime (D1, Workers AI) |
 | `backend/migrations/` | D1 schema and example data, applied in order |
-| `backend/scripts/` | `eval.py` (accuracy on the labelled reports), `build_seed.py` (generated migration 0002) |
+| `backend/src/streetwise/reports/` | Citizen reports: form checks, photos, ids and follow tokens, statuses, follow timeline |
+| `backend/scripts/` | `eval.py` (accuracy on the labelled reports), `smoke.py` (checks a running site), `build_seed.py` (generated migration 0002) |
 | `backend/tests/` | pytest. Routes run against SQLite built from the real migrations |
 | `frontend/` | React + Vite app. In dev it proxies `/api` to the backend on port 8787 |
+| `frontend/src/pages/` | `MapPage` (public map, list, report form, report card) and `FollowPage` (private status page) |
+| `frontend/src/map/` | MapLibre map: clustered pins, zones, report pin placement |
+
+## API
+
+| Route | Who | Purpose |
+|---|---|---|
+| `GET /api/config` | public | City name, map area, report types, sizes and counter names, from the settings table |
+| `GET /api/zones` | public | The zones with their status, pause reason and date |
+| `GET /api/stats` | public | Live totals: open, fixed in the last 30 days, fixed in total |
+| `GET /api/reports?type=&zone=&status=` | public | Open reports and reports fixed in the last 30 days. Never anything waiting for a person, no tokens, no private fields |
+| `POST /api/reports` | public, 5 a minute per address | Create a report: checks, triage, routing; returns the id and the private follow link |
+| `GET /api/reports/{id}/follow?token=` | link holder | The follow page: status and each step with its time. A wrong token and an unknown id get the same 404 |
+| `GET /api/reports/{id}/photo` | public, or link holder | The photo, for public reports or with the follow token |
+| `POST /api/triage` | marker, 200 a minute per address | The contract endpoint. Stores nothing |
 
 ## Run it locally
 
@@ -38,7 +54,13 @@ cd frontend && npm run dev          # app on http://localhost:5173
 npm test                            # from the root; runs `uv run pytest` in backend/
 ```
 
-No network or Cloudflare account needed. The tests cover the routing rules (including precedence), the fallback when the model fails, hangs, returns invalid output or is switched off, retries and the time budget, input checks, zone lookup, the contract schema, and the API end to end on SQLite with the real migrations.
+No network or Cloudflare account needed. The tests cover the routing rules (including precedence), the fallback when the model fails, hangs, returns invalid output or is switched off, retries and the time budget, input checks, zone lookup, the contract schema, and the API end to end on SQLite with the real migrations: the citizen journey, what the public may and may not see, follow-link security and photos.
+
+SQLite cannot show problems that only the Workers runtime has, so after a deploy run the read-only smoke check against the real site:
+
+```sh
+npm run smoke -- https://streetwise.krishan-dev.workers.dev
+```
 
 ## Deploy from nothing
 
@@ -107,8 +129,14 @@ The model's confidence is almost always 0.8 to 1.0, so the confidence rule rarel
 - **Report type is not a database CHECK.** Types are admin-editable settings.
 - **Settings merge over defaults.** Each stored settings object is merged over the defaults (`streetwise/settings.py`, kept equal to `streetwise.config.example.json` by a test), so a field added later still has a value on an older database.
 - **Applied migrations are never edited.** Changes go in a new migration (for example `0003_shorter_model_timeout.sql`).
-- **Follow tokens are stored hashed**, so a database leak does not expose private follow links.
-- **Example data is flagged** with `is_example = 1` so the UI can label it.
+- **Follow tokens are stored hashed**, so a database leak does not expose private follow links. The token is random (`secrets.token_urlsafe`), compared in constant time, and a wrong token gets the same 404 as an unknown report.
+- **Photos are stored in D1, in chunks.** D1 is the only storage in the brief's free stack, and a D1 row holds about 2 MB, so the base64 text is split into rows of at most 1,000,000 characters; a full 5 MB photo fits. The browser shrinks photos to at most 1600 px before upload, so most travel as a few hundred KB. The server decides the file type from the first bytes (JPG or PNG only), not from what the browser claims, and works out the size from the base64 length without decoding the whole photo.
+- **Report statuses follow the route.** publish becomes `published`, needs_approval becomes `needs_review`, reject becomes `rejected`. Only `published`, `in_progress` and `fixed` (fixed in the last 30 days) are ever returned publicly.
+- **Every report change is an event** in `report_events`: received (citizen), triaged (system, with type, priority and who decided), status changes. The follow page timeline is built from these events and never shows which staff member acted.
+- **The public list says who decided** each report: the AI, the keyword rules, a staff member, or "example" for starter pack data.
+- **Example data is flagged** with `is_example = 1`; the list and the card label it.
+- **The map page loads lazily.** The follow page does not download MapLibre, so a citizen's private link opens fast on a weak connection.
+- **Every network call from the browser has a timeout.** Reads retry once on a network failure; writes never retry, so a slow connection cannot send the same report twice.
 
 ## Known limits
 

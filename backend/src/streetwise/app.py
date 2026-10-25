@@ -2,7 +2,7 @@
 
 from streetwise.log import log
 from streetwise.router import Router
-from streetwise.routes import public, triage
+from streetwise.routes import public, reports, triage
 from streetwise.services import Services
 from streetwise.web import ApiError, ApiRequest, ApiResponse
 
@@ -10,8 +10,13 @@ from streetwise.web import ApiError, ApiRequest, ApiResponse
 def build_router() -> Router:
     router = Router()
     router.add("GET", "/api/health", public.health)
+    router.add("GET", "/api/config", public.config)
     router.add("GET", "/api/zones", public.zones)
     router.add("GET", "/api/stats", public.stats)
+    router.add("GET", "/api/reports", reports.list_reports)
+    router.add("POST", "/api/reports", reports.create_report)
+    router.add("GET", "/api/reports/{report_id}/follow", reports.follow_report)
+    router.add("GET", "/api/reports/{report_id}/photo", reports.report_photo)
     router.add("POST", "/api/triage", triage.triage)
     return router
 

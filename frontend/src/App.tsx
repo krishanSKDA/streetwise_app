@@ -1,36 +1,43 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { api, errorMessage } from "./api";
+import { ErrorState } from "./components/bits";
+import { FollowPage } from "./pages/FollowPage";
+import type { CityConfig } from "./types";
 
-interface CityStats {
-  open: number;
-  fixed_30d: number;
-  fixed_total: number;
+// The map page carries MapLibre; loading it lazily keeps the follow page light.
+const MapPage = lazy(() => import("./pages/MapPage").then((m) => ({ default: m.MapPage })));
+
+const FOLLOW_PATH = /^\/follow\/([A-Z0-9-]+)\/?$/;
+
+function Loading() {
+  return <div className="boot" role="status">Loading Streetwise…</div>;
 }
 
-// Placeholder until the public map lands: proves the Worker, D1 and the seed are wired up.
 export function App() {
-  const [stats, setStats] = useState<CityStats | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [config, setConfig] = useState<CityConfig | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/stats")
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then(setStats)
-      .catch(() => setFailed(true));
+    api.config().then(setConfig).catch((reason) => setError(errorMessage(reason)));
   }, []);
 
+  const follow = window.location.pathname.match(FOLLOW_PATH);
+  if (follow) {
+    const token = new URLSearchParams(window.location.search).get("t") ?? "";
+    return <FollowPage reportId={follow[1]} token={token} config={config} />;
+  }
+
+  if (error) {
+    return (
+      <main className="page">
+        <ErrorState message={error} onRetry={() => window.location.reload()} />
+      </main>
+    );
+  }
+  if (!config) return <Loading />;
   return (
-    <main className="shell">
-      <h1>Streetwise</h1>
-      <p className="muted">Colombo city maintenance map (example data)</p>
-      {failed && <p>Could not load the totals.</p>}
-      {!failed && !stats && <p className="muted">Loading totals…</p>}
-      {stats && (
-        <dl className="totals">
-          <div><dt>Open</dt><dd>{stats.open}</dd></div>
-          <div><dt>Fixed, last 30 days</dt><dd>{stats.fixed_30d}</dd></div>
-          <div><dt>Fixed in total</dt><dd>{stats.fixed_total}</dd></div>
-        </dl>
-      )}
-    </main>
+    <Suspense fallback={<Loading />}>
+      <MapPage config={config} />
+    </Suspense>
   );
 }

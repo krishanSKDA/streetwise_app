@@ -15,10 +15,22 @@ def to_js(value: Any) -> Any:
     return _to_js(value, dict_converter=Object.fromEntries)
 
 
+def _without_jsnull(value: Any) -> Any:
+    """JavaScript null converts to pyodide's jsnull, not None, even inside rows; a check
+    like `row["reviewed_by"] is None` would then be wrong. Turn every jsnull into None."""
+    if value is jsnull:
+        return None
+    if isinstance(value, dict):
+        return {key: _without_jsnull(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_without_jsnull(item) for item in value]
+    return value
+
+
 def to_py(value: Any) -> Any:
     if value is None or value is jsnull:
         return None
-    return value.to_py() if isinstance(value, JsProxy) else value
+    return _without_jsnull(value.to_py() if isinstance(value, JsProxy) else value)
 
 
 def _sql_params(params: tuple[Any, ...]) -> list[Any]:
