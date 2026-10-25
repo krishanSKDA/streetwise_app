@@ -12,6 +12,7 @@ Handler = Callable[..., Awaitable[ApiResponse]]
 @dataclass
 class Route:
     method: str
+    path: str
     pattern: re.Pattern[str]
     handler: Handler
 
@@ -26,7 +27,12 @@ class Router:
         self._routes: list[Route] = []
 
     def add(self, method: str, path: str, handler: Handler) -> None:
-        self._routes.append(Route(method.upper(), compile_path(path), handler))
+        self._routes.append(Route(method.upper(), path, compile_path(path), handler))
+
+    @property
+    def routes(self) -> list[Route]:
+        """For tests: proves every staff and admin route checks the role."""
+        return list(self._routes)
 
     def resolve(self, request: ApiRequest) -> Handler:
         """Finds the handler and fills request.params. 404 for an unknown path,

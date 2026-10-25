@@ -4,7 +4,7 @@ Everything else is plain Python, so it runs under pytest on any machine.
 
 from typing import Any
 
-from js import Object
+from js import Object, Uint8Array, crypto
 from pyodide.ffi import JsProxy, jsnull
 from pyodide.ffi import to_js as _to_js
 
@@ -66,3 +66,12 @@ class WorkersAi:
 
     async def run(self, model: str, inputs: dict[str, Any]) -> Any:
         return to_py(await self._binding.run(model, to_js(inputs)))
+
+
+async def web_crypto_pbkdf2(password: bytes, salt: bytes, iterations: int) -> bytes:
+    """PBKDF2-HMAC-SHA256 with Web Crypto: the same bytes as hashlib.pbkdf2_hmac,
+    which the Workers Python runtime does not have."""
+    key = await crypto.subtle.importKey("raw", to_js(password), "PBKDF2", False, to_js(["deriveBits"]))
+    params = to_js({"name": "PBKDF2", "hash": "SHA-256", "salt": to_js(salt), "iterations": iterations})
+    bits = await crypto.subtle.deriveBits(params, key, 256)
+    return bytes(Uint8Array.new(bits).to_py())

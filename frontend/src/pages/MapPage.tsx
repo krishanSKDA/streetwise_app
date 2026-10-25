@@ -49,6 +49,7 @@ function Brand({ city }: { city: string }) {
       <p className="muted small">
         City maintenance, live. Pins with an <span className="tag">Example</span> tag are starter pack data.
       </p>
+      <a className="staff-link small" href="/staff">Staff sign in</a>
     </header>
   );
 }

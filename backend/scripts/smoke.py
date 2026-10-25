@@ -65,6 +65,11 @@ def checks(base: str):
     status, _ = call(base, "/api/triage", {"id": "smoke-2"})
     yield "a bad triage request is a 400", status == 400
 
+    status, _ = call(base, "/api/staff/queue")
+    yield "the staff queue refuses a signed-out caller", status == 401
+    status, _ = call(base, "/api/admin/settings")
+    yield "admin settings refuse a signed-out caller", status == 401
+
 
 def main() -> None:
     if len(sys.argv) != 2:

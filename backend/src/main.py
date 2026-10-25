@@ -6,7 +6,7 @@ from urllib.parse import parse_qsl, urlparse
 from workers import Response, WorkerEntrypoint
 
 from streetwise.app import handle
-from streetwise.cloudflare import D1Database, WorkersAi
+from streetwise.cloudflare import D1Database, WorkersAi, web_crypto_pbkdf2
 from streetwise.services import Services
 from streetwise.web import ApiRequest
 
@@ -26,6 +26,6 @@ async def to_api_request(request) -> ApiRequest:
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
-        services = Services(db=D1Database(self.env.DB), ai=WorkersAi(self.env.AI))
+        services = Services(db=D1Database(self.env.DB), ai=WorkersAi(self.env.AI), pbkdf2=web_crypto_pbkdf2)
         response = await handle(await to_api_request(request), services)
         return Response.json(response.body, status=response.status, headers=response.headers)

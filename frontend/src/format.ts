@@ -25,6 +25,10 @@ export const DECIDED_BY_NAMES: Record<DecidedBy, string> = {
   example: "Example data",
 };
 
+export function typeLabels(types: { key: string; label: string }[]): Record<string, string> {
+  return Object.fromEntries(types.map((t) => [t.key, t.label]));
+}
+
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 

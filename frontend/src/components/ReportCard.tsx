@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-function Photo({ reportId }: { reportId: string }) {
+export function Photo({ reportId }: { reportId: string }) {
   const [src, setSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -50,6 +50,7 @@ export function ReportCard({ report, zone, typeLabel, onClose }: Props) {
         <div><dt>Zone</dt><dd>{zone ? `${zone.name} (${zone.crew})` : report.zone}</dd></div>
         <div><dt>Reported</dt><dd>{formatDateTime(report.created_at)} · {timeAgo(report.created_at)}</dd></div>
         <div><dt>Decided by</dt><dd>{DECIDED_BY_NAMES[report.decided_by]}</dd></div>
+        {report.voices > 1 && <div><dt>Reported by</dt><dd>{report.voices} people</dd></div>}
       </dl>
       <p className="card-id">Report {report.id}{report.is_example && " · example data from the starter pack"}</p>
     </dialog>

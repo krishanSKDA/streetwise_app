@@ -7,18 +7,12 @@ import {
   type LngLatBoundsLike,
   type MapLayerMouseEvent,
   type MapMouseEvent,
-  setWorkerUrl,
 } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import type { CityConfig, PublicReport, Zone } from "../types";
 import { CLUSTER_PROPERTIES, COLORS, REPORT_LAYERS, ZONE_LAYERS, reportFeatures, zoneFeatures } from "./layers";
+import { STYLE_URL } from "./setup";
 
-// Vite's dependency pre-bundling breaks MapLibre's own worker URL, so point it at the file.
-setWorkerUrl(workerUrl);
-
-const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 const ARRIVAL_MS = 1400;
 

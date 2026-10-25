@@ -13,6 +13,7 @@ from streetwise.reports.tokens import follow_path, hash_token, new_follow_token,
 from streetwise.reports.validate import NewReport, validate_new_report
 from streetwise.services import Services
 from streetwise.settings import Settings
+from streetwise.staff.access import current_user
 from streetwise.timestamps import iso_utc
 from streetwise.triage.triage import TriageContext, triage_report
 from streetwise.triage.types import TriageResult
@@ -85,7 +86,7 @@ async def create_report(request: ApiRequest, services: Services) -> ApiResponse:
 
 def _public_view(row: dict[str, Any]) -> dict[str, Any]:
     view = {key: row[key] for key in ("id", "text", "lat", "lng", "type", "size", "priority", "zone", "status",
-                                      "created_at", "fixed_at")}
+                                      "created_at", "fixed_at", "voices")}
     return {**view, "has_photo": bool(row["has_photo"]), "is_example": bool(row["is_example"]),
             "decided_by": decided_by(row)}
 
@@ -135,13 +136,18 @@ async def follow_report(request: ApiRequest, services: Services) -> ApiResponse:
     })
 
 
+async def _may_see_photo(request: ApiRequest, services: Services, report: dict[str, Any]) -> bool:
+    if report["status"] in PUBLIC_STATUSES:
+        return True
+    if token_matches(request.query.get("token"), report["follow_token_hash"]):
+        return True
+    return await current_user(request, services) is not None  # any signed-in staff member
+
+
 async def report_photo(request: ApiRequest, services: Services) -> ApiResponse:
-    """The photo of a public report, or of any report with its follow token."""
+    """The photo of a public report; of any report with its follow token or for staff."""
     report = await store.get_report(services.db, request.params["report_id"])
-    if report is None or report["photo_mime"] is None:
-        raise ApiError(404, "not_found", "This report has no photo")
-    if report["status"] not in PUBLIC_STATUSES and not token_matches(request.query.get("token"),
-                                                                     report["follow_token_hash"]):
+    if report is None or report["photo_mime"] is None or not await _may_see_photo(request, services, report):
         raise ApiError(404, "not_found", "This report has no photo")
     data = await store.load_photo(services.db, report["id"])
     return ok({"photo": f"data:{report['photo_mime']};base64,{data}"})

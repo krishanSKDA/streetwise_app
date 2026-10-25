@@ -6,6 +6,8 @@ import type { CityConfig } from "./types";
 
 // The map page carries MapLibre; loading it lazily keeps the follow page light.
 const MapPage = lazy(() => import("./pages/MapPage").then((m) => ({ default: m.MapPage })));
+// Citizens never download the staff screens.
+const StaffApp = lazy(() => import("./staff/StaffApp").then((m) => ({ default: m.StaffApp })));
 
 const FOLLOW_PATH = /^\/follow\/([A-Z0-9-]+)\/?$/;
 
@@ -35,9 +37,10 @@ export function App() {
     );
   }
   if (!config) return <Loading />;
+  const isStaff = window.location.pathname === "/staff" || window.location.pathname.startsWith("/staff/");
   return (
     <Suspense fallback={<Loading />}>
-      <MapPage config={config} />
+      {isStaff ? <StaffApp config={config} /> : <MapPage config={config} />}
     </Suspense>
   );
 }

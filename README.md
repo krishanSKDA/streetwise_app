@@ -15,11 +15,14 @@ Live: https://streetwise.krishan-dev.workers.dev
 | `backend/src/streetwise/cloudflare.py` | The only module that touches the JavaScript runtime (D1, Workers AI) |
 | `backend/migrations/` | D1 schema and example data, applied in order |
 | `backend/src/streetwise/reports/` | Citizen reports: form checks, photos, ids and follow tokens, statuses, follow timeline |
-| `backend/scripts/` | `eval.py` (accuracy on the labelled reports), `smoke.py` (checks a running site), `build_seed.py` (generated migration 0002) |
+| `backend/src/streetwise/staff/` | Staff rules: passwords, sessions and the role check, queue reasons, duplicates, allowed status changes, input and settings checks |
+| `backend/src/streetwise/routes/` | One module per area: public, reports, triage, auth, staff, admin |
+| `backend/scripts/` | `eval.py` (accuracy on the labelled reports), `smoke.py` (checks a running site), `create_user.py` (the first admin), `build_seed.py` (generated migration 0002) |
 | `backend/tests/` | pytest. Routes run against SQLite built from the real migrations |
 | `frontend/` | React + Vite app. In dev it proxies `/api` to the backend on port 8787 |
 | `frontend/src/pages/` | `MapPage` (public map, list, report form, report card) and `FollowPage` (private status page) |
-| `frontend/src/map/` | MapLibre map: clustered pins, zones, report pin placement |
+| `frontend/src/staff/` | The staff area at `/staff`: sign in, queue, review, reports, and for admins zones, settings, audit log and people. Loaded only when opened |
+| `frontend/src/map/` | MapLibre map: clustered pins, zones, report pin placement; the small map on the review screen |
 
 ## API
 
@@ -33,6 +36,21 @@ Live: https://streetwise.krishan-dev.workers.dev
 | `GET /api/reports/{id}/follow?token=` | link holder | The follow page: status and each step with its time. A wrong token and an unknown id get the same 404 |
 | `GET /api/reports/{id}/photo` | public, or link holder | The photo, for public reports or with the follow token |
 | `POST /api/triage` | marker, 200 a minute per address | The contract endpoint. Stores nothing |
+| `POST /api/auth/signin` | anyone; 10 a minute per address, 5 per email | Email and password. Sets an HttpOnly session cookie |
+| `POST /api/auth/signout`, `GET /api/auth/me` | signed in | End the session; who am I |
+| `GET /api/staff/queue` | staff, admin | Reports that need a person, most urgent then oldest, with counts per reason |
+| `GET /api/staff/reports/{id}` | staff, admin | Everything about one report: AI decision and reason, likely duplicates, history with names |
+| `POST /api/staff/reports/{id}/approve` | staff, admin | Publish (optionally with type, size or priority changed); restores a rejected report |
+| `POST /api/staff/reports/{id}/edit` | staff, admin | Change type, size or priority |
+| `POST /api/staff/reports/{id}/reject` | staff, admin | Reject with a reason the citizen sees |
+| `POST /api/staff/reports/{id}/merge` | staff, admin | Merge into another open report (`{"into": "SW-…"}`) |
+| `POST /api/staff/reports/{id}/in-progress`, `/fixed` | staff, admin | Close the loop |
+| `GET /api/admin/zones`, `POST /api/admin/zones/{id}` | admin | Zones with open counts; pause with reason and date, or resume |
+| `GET /api/admin/settings`, `POST /api/admin/settings` | admin | Read and save settings, whole top-level keys at a time |
+| `GET /api/admin/users`, `POST /api/admin/users`, `POST /api/admin/users/{id}` | admin | List, add, change role, remove or restore access, set a new password |
+| `GET /api/admin/audit?actor=&report=` | admin | Who did what to which report or setting, newest first |
+
+Staff reports use the public `GET /api/reports?zone=&status=&type=` for the "close the loop" list: it already returns exactly the published, in progress and recently fixed reports.
 
 ## Run it locally
 
@@ -43,10 +61,13 @@ npm run install:all                 # backend: uv sync + wrangler; frontend: npm
 cd backend
 npx wrangler login
 npm run db:migrate:local            # schema + example data into a local D1
-npm run dev                         # API on http://localhost:8787
+cd .. && npm run create-user -- you@example.com admin --local   # asks for a password
+cd backend && npm run dev           # API on http://localhost:8787
 # second terminal
-cd frontend && npm run dev          # app on http://localhost:5173
+cd frontend && npm run dev          # app on http://localhost:5173; staff area at /staff
 ```
+
+There are no accounts in the migrations, so no password is ever in the repository. `create_user.py` asks for the password, hashes it with the same settings as the Worker, and sends only the hash to D1. After the first admin, people are added on the People screen.
 
 ## Tests
 
@@ -55,6 +76,8 @@ npm test                            # from the root; runs `uv run pytest` in bac
 ```
 
 No network or Cloudflare account needed. The tests cover the routing rules (including precedence), the fallback when the model fails, hangs, returns invalid output or is switched off, retries and the time budget, input checks, zone lookup, the contract schema, and the API end to end on SQLite with the real migrations: the citizen journey, what the public may and may not see, follow-link security and photos.
+
+For the staff side: every `/api/staff` and `/api/admin` route is taken from the route table and called signed out (must be 401) and, for admin routes, as staff (must be 403), so a new route without a role check fails the tests. Also sign-in (same answer for a wrong password, an unknown email and a removed account; throttling per email and per address), session expiry, removed accounts losing access at once, the JSON-only rule for staff writes, every allowed and refused status change, the queue reasons and order, duplicates, merging, the audit log, and settings that take effect without a redeploy.
 
 SQLite cannot show problems that only the Workers runtime has, so after a deploy run the read-only smoke check against the real site:
 
@@ -69,7 +92,8 @@ cd backend
 npx wrangler login
 npx wrangler d1 create streetwise   # copy the database_id into backend/wrangler.jsonc
 npm run db:migrate:remote
-cd .. && npm run deploy             # builds frontend/, deploys backend/ with it
+cd .. && npm run create-user -- you@example.com admin --remote
+npm run deploy                      # builds frontend/, deploys backend/ with it
 ```
 
 The first deploy on a new account asks you to register a `workers.dev` subdomain in the Cloudflare dashboard (Workers & Pages).
@@ -138,9 +162,27 @@ The model's confidence is almost always 0.8 to 1.0, so the confidence rule rarel
 - **The map page loads lazily.** The follow page does not download MapLibre, so a citizen's private link opens fast on a weak connection.
 - **Every network call from the browser has a timeout.** Reads retry once on a network failure; writes never retry, so a slow connection cannot send the same report twice.
 
+### Staff area
+
+- **Passwords: PBKDF2-HMAC-SHA256, 100,000 iterations, random 16-byte salt**, stored as `pbkdf2_sha256$100000$salt$hash`. The Workers Python runtime has **no `hashlib.pbkdf2_hmac`** (checked with a probe Worker), so the Worker derives the key with Web Crypto (`cloudflare.py`). The tests and `create_user.py` use `hashlib`; a test pins that both give the same bytes. 100,000 is the most Web Crypto allows on Workers. The count is stored in each hash, so it can change later without breaking old passwords.
+- **Sessions are a random token in a cookie** (`HttpOnly; Secure; SameSite=Strict`, 12 hours), and only its SHA-256 is stored in D1, like follow tokens. The user and role are read from the database on every call, so removing someone's access or changing their role works at once, not when their session ends.
+- **Every staff and admin route starts with `require_role`**, which answers 401 when signed out and 403 when the role is too low. Admin includes everything staff can do. The frontend hides admin screens from staff, but that is only convenience; the server decides.
+- **Cross-site requests cannot act as staff.** The cookie is `SameSite=Strict`, and staff writes must be `application/json`, which a page on another site cannot send without a CORS permission this API never gives.
+- **Sign-in gives one answer** for a wrong password, an unknown email and a removed account. An unknown email still runs the full hash, so it takes as long as a wrong password. Tries are limited to 5 a minute per email and 10 a minute per address, counted in D1 like the other rate limits.
+- **Allowed status changes are one table** (`staff/review.py`): for example, nothing waiting for a person can be marked in progress or fixed, so nothing reaches the public without passing the rules or a person. A change only applies if the report is still in the status the staff member saw (`UPDATE … WHERE status = ? RETURNING id`); otherwise it is refused with "someone else changed this report".
+- **"Decided by a person" means a person approved, edited, rejected or merged it.** Marking progress is not a decision about the report, so an AI-sorted report fixed by a crew still says "Sorted by AI".
+- **The queue** holds reports waiting for a person, reports rejected by the rules and not yet checked (so staff can restore them), and published reports from the last 14 days that look like an older open report. The last group stays public meanwhile, because it passed the rules; staff merge it or keep it.
+- **Duplicates**: an open report within 150 m that shares at least 20% of its meaningful words (Jaccard similarity, small stop-word list). Simple and explainable; it misses reports that describe the same problem in different words.
+- **Merging** makes the report one more voice on the main report: the public card says "Reported by N people", and the citizen's follow link points to the main report. Reports already merged into it move with it.
+- **Every change is logged.** Report changes go to `report_events` (who, field, old and new value, note); zone, settings and account changes go to `admin_events`. The audit log reads both. Passwords are never logged, only "password: changed".
+- **Removing a person keeps the account** (`active = 0`), so the audit log still names who did what. An admin cannot remove or demote themselves, so the city is never left without an admin by accident.
+- **Settings are saved whole, one top-level key at a time**, and checked on their own and together (reject types must be report types; the map centre must be inside the map area; one model attempt must fit the triage budget).
+
 ## Known limits
 
 - **Cloudflare refuses the `Python-urllib` user agent on `workers.dev`** (403, error 1010) before the Worker runs. This is a platform rule, not this app's. `requests`, `httpx`, `aiohttp`, Node, axios, Go, Postman and curl are all accepted.
+- **Sign-in uses more CPU than the free plan's stated 10 ms.** Measured live with `wrangler tail`: 20 to 27 ms CPU per sign-in (3 ms for a public read), and every attempt finished normally. If Cloudflare ever starts refusing it, the fix is a lower `ITERATIONS` in `staff/passwords.py`; that trades password strength for CPU, which is why it is not lowered now.
+- **Sign-in throttling can lock out a real user** for up to a minute if someone keeps guessing their email. A minute is short on purpose.
 
 ## What is missing
 

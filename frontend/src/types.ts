@@ -16,6 +16,7 @@ export interface PublicReport {
   has_photo: boolean;
   is_example: boolean;
   decided_by: DecidedBy;
+  voices: number; // 1 + the reports merged into this one
 }
 
 export interface Zone {

@@ -7,6 +7,7 @@
     "test": "cd backend && uv run pytest",
     "eval": "cd backend && uv run python scripts/eval.py",
     "smoke": "cd backend && uv run python scripts/smoke.py",
+    "create-user": "cd backend && uv run python scripts/create_user.py",
     "typecheck": "npm run typecheck --prefix frontend",
     "deploy": "npm run build --prefix frontend && npm run deploy --prefix backend"
   }

@@ -7,7 +7,8 @@ from streetwise.reports.status import FIXED_SHOWN_FOR_DAYS
 from streetwise.timestamps import iso_utc
 
 PUBLIC_COLUMNS = """id, text, lat, lng, type, size, priority, zone_id AS zone, status, created_at, fixed_at,
-  triaged_by, is_example, reviewed_by, photo_mime IS NOT NULL AS has_photo"""
+  triaged_by, is_example, reviewed_by, photo_mime IS NOT NULL AS has_photo,
+  1 + (SELECT COUNT(*) FROM reports AS merged WHERE merged.merged_into = reports.id) AS voices"""
 
 
 async def insert_report(db: Database, report: dict[str, Any]) -> None:
@@ -15,6 +16,28 @@ async def insert_report(db: Database, report: dict[str, Any]) -> None:
     columns = ", ".join(report)
     placeholders = ", ".join(f"?{i}" for i in range(1, len(report) + 1))
     await db.run(f"INSERT INTO reports ({columns}) VALUES ({placeholders})", *report.values())
+
+
+async def update_report(db: Database, report_id: str, expected_status: str, changes: dict[str, Any]) -> bool:
+    """Applies the changes only if the status is still the one the staff member saw.
+    False means someone else changed the report first."""
+    # Column names come from our own code (routes/staff.py), never from the request.
+    assignments = ", ".join(f"{column} = ?{i}" for i, column in enumerate(changes, start=3))
+    row = await db.first(
+        f"UPDATE reports SET {assignments} WHERE id = ?1 AND status = ?2 RETURNING id",
+        report_id, expected_status, *changes.values(),
+    )
+    return row is not None
+
+
+async def move_merged_reports(db: Database, from_id: str, to_id: str) -> None:
+    """When a report is merged, the reports already merged into it follow it."""
+    await db.run("UPDATE reports SET merged_into = ?2 WHERE merged_into = ?1", from_id, to_id)
+
+
+async def list_merged_ids(db: Database, report_id: str) -> list[str]:
+    rows = await db.all("SELECT id FROM reports WHERE merged_into = ?1 ORDER BY created_at", report_id)
+    return [row["id"] for row in rows]
 
 
 async def add_event(db: Database, report_id: str, actor_type: str, action: str, at: datetime, *,
@@ -61,5 +84,15 @@ async def list_events(db: Database, report_id: str) -> list[Row]:
     return await db.all(
         """SELECT actor_type, action, field, old_value, new_value, note, created_at
            FROM report_events WHERE report_id = ?1 ORDER BY created_at, id""",
+        report_id,
+    )
+
+
+async def list_events_with_actors(db: Database, report_id: str) -> list[Row]:
+    """For staff only: the history with the email of each person who acted."""
+    return await db.all(
+        """SELECT e.actor_type, u.email AS actor, e.action, e.field, e.old_value, e.new_value, e.note, e.created_at
+           FROM report_events e LEFT JOIN users u ON u.id = e.actor_id
+           WHERE e.report_id = ?1 ORDER BY e.created_at, e.id""",
         report_id,
     )

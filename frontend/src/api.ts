@@ -26,7 +26,7 @@ async function request<T>(path: string, init: RequestInit, timeoutMs: number): P
   return body as T;
 }
 
-async function get<T>(path: string): Promise<T> {
+export async function get<T>(path: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await request<T>(path, {}, READ_TIMEOUT_MS);
@@ -37,7 +37,7 @@ async function get<T>(path: string): Promise<T> {
   }
 }
 
-function post<T>(path: string, body: unknown): Promise<T> {
+export function post<T>(path: string, body: unknown = {}): Promise<T> {
   return request<T>(
     path,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
@@ -45,11 +45,18 @@ function post<T>(path: string, body: unknown): Promise<T> {
   );
 }
 
+// "?type=pothole&zone=Z-01" from the filters that are set; "" when none are.
+export function query(params: Record<string, string>): string {
+  const set = Object.entries(params).filter(([, value]) => value !== "");
+  return set.length ? `?${new URLSearchParams(set)}` : "";
+}
+
 export const api = {
   config: () => get<CityConfig>("/api/config"),
   zones: () => get<{ zones: Zone[] }>("/api/zones").then((r) => r.zones),
   stats: () => get<Stats>("/api/stats"),
-  reports: () => get<{ reports: PublicReport[] }>("/api/reports").then((r) => r.reports),
+  reports: (filters: Record<string, string> = {}) =>
+    get<{ reports: PublicReport[] }>(`/api/reports${query(filters)}`).then((r) => r.reports),
   photo: (id: string, token?: string) =>
     get<{ photo: string }>(`/api/reports/${encodeURIComponent(id)}/photo${token ? `?token=${encodeURIComponent(token)}` : ""}`).then(
       (r) => r.photo,
@@ -64,4 +71,9 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof DOMException && error.name === "TimeoutError") return "Streetwise took too long to answer";
   return "Could not reach Streetwise. Check your connection.";
+}
+
+// Every problem the server listed (for example each wrong field), or one message.
+export function errorDetails(error: unknown): string[] {
+  return error instanceof ApiError && error.details.length ? error.details : [errorMessage(error)];
 }
