@@ -14,15 +14,9 @@
 		{
 			"binding": "DB",
 			"database_name": "streetwise",
-			// Replace with the id printed by `wrangler d1 create streetwise`.
-			"database_id": "00000000-0000-0000-0000-000000000000",
-			"migrations_dir": "migrations"
-		},
-		{
-			"binding": "streetwise",
-			"database_name": "streetwise",
+			// From `wrangler d1 create streetwise`. Not a secret; a fresh account replaces it.
 			"database_id": "218e9201-70a4-43db-be14-c68c707ea0e2",
-			"remote": true
+			"migrations_dir": "migrations"
 		}
 	],
 	"ai": {
