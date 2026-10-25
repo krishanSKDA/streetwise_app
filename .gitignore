@@ -6,3 +6,12 @@ dist/
 *.zip
 *.log
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/src/vendor/
+backend/python_modules/
+backend/eval/last-run.json

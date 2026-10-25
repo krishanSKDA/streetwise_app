@@ -1,11 +1,12 @@
 {
   "name": "streetwise",
   "private": true,
-  "description": "Shortcuts only. backend/ and frontend/ are independent npm projects with their own node_modules.",
+  "description": "Shortcuts only. backend/ is Python (uv), frontend/ is React (npm); each has its own dependencies.",
   "scripts": {
-    "install:all": "npm install --prefix backend && npm install --prefix frontend",
-    "test": "npm test --prefix backend",
-    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
+    "install:all": "cd backend && uv sync && npm install && cd ../frontend && npm install",
+    "test": "cd backend && uv run pytest",
+    "eval": "cd backend && uv run python scripts/eval.py",
+    "typecheck": "npm run typecheck --prefix frontend",
     "deploy": "npm run build --prefix frontend && npm run deploy --prefix backend"
   }
 }

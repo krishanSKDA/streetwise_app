@@ -1,6 +1,6 @@
 # Eval history
 
-One line per run of `node scripts/eval.ts`. "Urgent published" counts reports labelled priority 4 or 5 that the route would have published without a person; it should be 0.
+One line per run of the eval script (`scripts/eval.py`; runs before the Python port used `scripts/eval.ts`). "Urgent published" counts reports labelled priority 4 or 5 that the route would have published without a person; it should be 0.
 
 | When (UTC) | Run | Type, all 40 | Priority, all 40 | Type, hold-out 10 | Priority, hold-out 10 | Urgent published |
 |---|---|---|---|---|---|---|
@@ -12,3 +12,6 @@ One line per run of `node scripts/eval.ts`. "Urgent published" counts reports la
 | 2026-10-25T10:55 | llama-4-scout-17b-16e-instruct prompt v3 | 100% (40/40) | 70% (28/40) | 100% (10/10) | 60% (6/10) | 0 of 14 |
 | 2026-10-25T10:56 | gemma-4-26b prompt v3, repeat run | 98% (39/40) | 80% (32/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |
 | 2026-10-25T10:59 | LIVE gemma-4-26b prompt v3 | 98% (39/40) | 75% (30/40) | 100% (10/10) | 70% (7/10) | 0 of 14 |
+| 2026-10-25T13:42 | python port: rules (optimistic, see README) | 95% (38/40) | 92% (37/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |
+| 2026-10-25T13:44 | python port: gemma-4-26b prompt v3 (local) | 98% (39/40) | 78% (31/40) | 100% (10/10) | 70% (7/10) | 0 of 14 |
+| 2026-10-25T13:52 | LIVE python worker, gemma-4-26b prompt v3 | 98% (39/40) | 80% (32/40) | 100% (10/10) | 80% (8/10) | 0 of 14 |

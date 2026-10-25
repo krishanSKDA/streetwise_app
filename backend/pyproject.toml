@@ -1,0 +1,20 @@
+[project]
+name = "streetwise-backend"
+version = "0.1.0"
+description = "Streetwise API: a Python Worker on Cloudflare with D1 and Workers AI"
+requires-python = ">=3.13"
+# The Worker uses the standard library only, so there is nothing to bundle into it.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "jsonschema",
+    "workers-runtime-sdk",  # editor types for the js / pyodide / workers modules
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
