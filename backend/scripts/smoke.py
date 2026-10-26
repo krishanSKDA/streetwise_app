@@ -38,6 +38,12 @@ def checks(base: str):
     status, stats = call(base, "/api/stats")
     yield "stats are whole numbers", status == 200 and all(isinstance(stats[k], int) for k in ("open", "fixed_30d", "fixed_total"))
 
+    status, chart = call(base, "/api/stats/daily")
+    yield "the 30 day chart has 30 days", status == 200 and len(chart.get("days", [])) == 30
+
+    status, forecast = call(base, "/api/stats/forecast")
+    yield "the forecast covers every zone", status == 200 and len(forecast.get("zones", [])) == 6
+
     status, body = call(base, "/api/reports")
     reports = body.get("reports", []) if isinstance(body, dict) else []
     yield "public reports load", status == 200 and len(reports) > 0

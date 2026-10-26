@@ -51,6 +51,26 @@ export interface DailyCount {
   fixed: number;
 }
 
+export interface ZoneForecast {
+  id: string;
+  name: string;
+  expected: number; // reports expected in the next 7 days
+  last_week: { predicted: number; actual: number; error: number };
+}
+
+export interface Forecast {
+  from: string;
+  to: string;
+  zones: ZoneForecast[];
+}
+
+export interface WeeklySummaryData {
+  from: string;
+  to: string;
+  written_by: "model" | "rules";
+  sentences: { text: string; report_ids: string[] }[];
+}
+
 export interface CreatedReport {
   id: string;
   follow_url: string;

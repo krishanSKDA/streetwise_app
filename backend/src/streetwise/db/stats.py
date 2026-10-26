@@ -36,6 +36,17 @@ async def _count_by_day(db: Database, column: str, since: str, zone: str | None)
     return {row["day"]: int(row["n"]) for row in rows}
 
 
+async def count_by_zone_and_day(db: Database, first_day: str, last_day: str) -> dict[tuple[str, str], int]:
+    """Reports received per (zone, UTC day) between two days, inclusive. Rejected ones are not counted."""
+    rows = await db.all(
+        """SELECT zone_id, substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM reports
+           WHERE substr(created_at, 1, 10) BETWEEN ?1 AND ?2 AND status <> 'rejected'
+           GROUP BY zone_id, day""",
+        first_day, last_day,
+    )
+    return {(row["zone_id"], row["day"]): int(row["n"]) for row in rows}
+
+
 async def get_daily_series(db: Database, now: datetime, zone: str | None) -> list[dict[str, object]]:
     """Reports received and reports fixed on each of the last 30 days (UTC dates), oldest first.
     Days with nothing are zeros, so the chart has no gaps."""

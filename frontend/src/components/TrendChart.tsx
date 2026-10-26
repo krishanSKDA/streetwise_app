@@ -3,8 +3,8 @@
 // hover readout only adds convenience; the arrow keys move it for keyboard users.
 
 import { type KeyboardEvent, type PointerEvent, useEffect, useState } from "react";
-import { api } from "../api";
-import type { DailyCount, Zone } from "../types";
+import { api, errorMessage } from "../api";
+import type { DailyCount, Forecast, Zone } from "../types";
 import { usePolling } from "../usePolling";
 import { EmptyState, ErrorState, Skeleton } from "./bits";
 
@@ -131,6 +131,50 @@ function Table({ days }: { days: DailyCount[] }) {
   );
 }
 
+// Expected reports per zone for the next 7 days, with how far off the same method was last
+// week, so the number reads as an estimate, not a promise.
+function ForecastTable() {
+  const [data, setData] = useState<Forecast | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = () => {
+    setError(null);
+    api.forecast().then(setData).catch((reason) => setError(errorMessage(reason)));
+  };
+  useEffect(load, []);
+
+  if (error) return <ErrorState message={error} onRetry={load} />;
+  if (!data) return <Skeleton lines={2} />;
+  const expected = data.zones.reduce((sum, z) => sum + z.expected, 0);
+  const off = data.zones.reduce((sum, z) => sum + z.last_week.error, 0);
+  return (
+    <section className="forecast" aria-labelledby="forecast-title">
+      <h3 id="forecast-title">Next 7 days, forecast</h3>
+      <p className="small">
+        About <strong className="tabular">{Math.round(expected)}</strong> new reports expected.{" "}
+        <span className="muted">
+          The average day of the last 3 weeks, times 7. Tried on last week, it was off by {Math.round(off)} reports in total.
+        </span>
+      </p>
+      <div className="table-wrap">
+        <table className="audit">
+          <thead>
+            <tr><th scope="col">Zone</th><th scope="col">Expected</th><th scope="col">Last week: forecast / actual</th></tr>
+          </thead>
+          <tbody>
+            {data.zones.map((zone) => (
+              <tr key={zone.id}>
+                <td>{zone.name}</td>
+                <td className="tabular">{zone.expected}</td>
+                <td className="tabular">{zone.last_week.predicted} / {zone.last_week.actual}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 function Trend({ zones }: { zones: Zone[] }) {
   const [zone, setZone] = useState("");
   const daily = usePolling(() => api.daily(zone), 60_000);
@@ -170,6 +214,7 @@ function Trend({ zones }: { zones: Zone[] }) {
           <Table days={days} />
         </>
       )}
+      <ForecastTable />
     </>
   );
 }
@@ -179,7 +224,7 @@ export function TrendChart({ zones }: { zones: Zone[] }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="trend" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Last 30 days</summary>
+      <summary>Last 30 days and next 7</summary>
       {open && <Trend zones={zones} />}
     </details>
   );

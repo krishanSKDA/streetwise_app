@@ -7,7 +7,9 @@ import { ReportCard } from "../components/ReportCard";
 import { ReportForm } from "../components/ReportForm";
 import { ReportList } from "../components/ReportList";
 import { Totals } from "../components/Totals";
+import { ReplayControls, asOfThen, openAt, replayMoment } from "../components/Replay";
 import { TrendChart } from "../components/TrendChart";
+import { WeeklySummary } from "../components/WeeklySummary";
 import { ZoneNotices } from "../components/ZoneNotices";
 import { MapView, type Pin } from "../map/MapView";
 import type { CityConfig, PublicReport } from "../types";
@@ -67,8 +69,16 @@ export function MapPage({ config }: { config: CityConfig }) {
   const map = useRef<MapLibreMap | null>(null);
   const freshIds = useFreshIds(reports.data);
 
+  const [replayDay, setReplayDay] = useState<number | null>(null); // null: live
+  const [replaying, setReplaying] = useState(false);
+
   const typeLabels = useMemo(() => Object.fromEntries(config.report_types.map((t) => [t.key, t.label])), [config]);
   const visible = useMemo(() => (reports.data ?? []).filter((r) => matches(r, type, show)), [reports.data, type, show]);
+  const replayed = useMemo(() => {
+    if (replayDay === null) return null;
+    const moment = replayMoment(replayDay);
+    return (reports.data ?? []).filter((r) => (!type || r.type === type) && openAt(r, moment)).map(asOfThen);
+  }, [reports.data, type, replayDay]);
   const selected = reports.data?.find((r) => r.id === selectedId) ?? null;
 
   const pinAtMapCentre = useCallback(() => {
@@ -87,7 +97,7 @@ export function MapPage({ config }: { config: CityConfig }) {
     <div className="app">
       <MapView
         config={config}
-        reports={visible}
+        reports={replayed ?? visible}
         zones={zones.data ?? []}
         selectedId={selectedId}
         onSelect={setSelectedId}
@@ -97,11 +107,16 @@ export function MapPage({ config }: { config: CityConfig }) {
         onReady={(instance) => (map.current = instance)}
       />
       {reporting && !pin && <p className="map-hint" role="status">Tap the map where the problem is</p>}
+      {replayed && replayDay !== null && (
+        <ReplayControls day={replayDay} playing={replaying} openCount={replayed.length} onDay={setReplayDay}
+          onPlaying={setReplaying} onClose={() => { setReplaying(false); setReplayDay(null); }} />
+      )}
 
       <aside className="panel" aria-label="Reports">
         <Brand city={config.city} />
         <Totals stats={stats.data} labels={config.metrics} error={stats.error} />
         <TrendChart zones={zones.data ?? []} />
+        <WeeklySummary onSelect={setSelectedId} />
         <ZoneNotices zones={zones.data ?? []} />
 
         {reporting ? (
@@ -112,10 +127,21 @@ export function MapPage({ config }: { config: CityConfig }) {
               Report a problem
             </button>
             <Filters types={config.report_types} type={type} onType={setType} show={show} onShow={setShow} />
+            {replayDay === null && reports.data && (
+              <button type="button" className="btn btn-small replay-start" onClick={() => { setReplayDay(0); setReplaying(true); }}>
+                ▶ Replay the last 30 days
+              </button>
+            )}
             {reports.error && reports.data && <p className="notice" role="status">Live updates paused: {reports.error}. Retrying.</p>}
             {reports.loading && <Skeleton lines={5} />}
             {reports.error && !reports.data && <ErrorState message={reports.error} onRetry={reports.refresh} />}
-            {reports.data && (
+            {replayDay !== null && (
+              <p className="notice">
+                Replaying: the map shows the reports that were open on each day. Use the controls on the map, or close
+                them to go back to live.
+              </p>
+            )}
+            {reports.data && replayDay === null && (
               <ReportList
                 reports={visible}
                 zones={zones.data ?? []}

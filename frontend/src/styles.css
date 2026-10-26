@@ -418,6 +418,102 @@ a {
   padding: 4px 8px;
 }
 
+/* Forecast and weekly summary */
+.forecast {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.forecast h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.summary {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.summary p {
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.source {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--accent-strong);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.source:hover {
+  border-color: var(--accent);
+}
+
+.source-more {
+  color: var(--muted);
+}
+
+/* Replay: the controls float over the map */
+.replay-start {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.replay {
+  position: absolute;
+  left: calc(390px + 48px);
+  right: 80px;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+
+.replay input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.replay-play {
+  min-width: 44px;
+}
+
+.replay-label {
+  margin: 0;
+  min-width: 112px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.replay-label strong {
+  color: var(--text);
+}
+
 /* Notices */
 .notice {
   padding: 10px 12px;
@@ -1447,6 +1543,14 @@ textarea[aria-invalid="true"] {
   .chip,
   .segmented button {
     min-height: 44px;
+  }
+
+  /* On a phone the controls sit at the top of the map, clear of the zoom buttons. */
+  .replay {
+    top: 12px;
+    bottom: auto;
+    left: 12px;
+    right: 12px;
   }
 
   .staff-bar {

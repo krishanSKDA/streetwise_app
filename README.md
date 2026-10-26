@@ -16,7 +16,10 @@ Live: https://streetwise.krishan-dev.workers.dev
 | `backend/migrations/` | D1 schema and example data, applied in order |
 | `backend/src/streetwise/reports/` | Citizen reports: form checks, photos, ids and follow tokens, statuses, follow timeline |
 | `backend/src/streetwise/staff/` | Staff rules: passwords, sessions and the role check, queue reasons, duplicates, allowed status changes, input and settings checks |
-| `backend/src/streetwise/routes/` | One module per area: public, reports, triage, auth, staff, admin |
+| `backend/src/streetwise/routes/` | One module per area: public, reports, triage, auth, staff, admin, summary |
+| `backend/src/streetwise/summary/` | The weekly summary: the facts it may use, and the checks every sentence must pass |
+| `backend/src/streetwise/forecast.py` | The 7 day forecast and its backtest |
+| `.github/workflows/deploy.yml` | Tests on every push; deploys `main` when they pass |
 | `backend/scripts/` | `eval.py` (accuracy on the labelled reports), `smoke.py` (checks a running site), `create_user.py` (the first admin), `build_seed.py` (generated migration 0002) |
 | `backend/tests/` | pytest. Routes run against SQLite built from the real migrations |
 | `frontend/` | React + Vite app. In dev it proxies `/api` to the backend on port 8787 |
@@ -32,6 +35,8 @@ Live: https://streetwise.krishan-dev.workers.dev
 | `GET /api/zones` | public | The zones with their status, pause reason and date |
 | `GET /api/stats` | public | Live totals: open, fixed in the last 30 days, fixed in total |
 | `GET /api/stats/daily?zone=` | public | The 30 day chart: reports and fixes per day, for the city or one zone |
+| `GET /api/stats/forecast` | public | Expected reports per zone for the next 7 days, with last week's error |
+| `GET /api/summary/weekly` | public | The AI's weekly summary; every sentence carries the report ids it is based on |
 | `GET /api/reports?type=&zone=&status=` | public | Open reports and reports fixed in the last 30 days. Never anything waiting for a person, no tokens, no private fields |
 | `POST /api/reports` | public, 5 a minute per address | Create a report: checks, triage, routing; returns the id and the private follow link |
 | `GET /api/reports/{id}/follow?token=` | link holder | The follow page: status and each step with its time. A wrong token and an unknown id get the same 404 |
@@ -148,6 +153,34 @@ The model's confidence is almost always 0.8 to 1.0, so the confidence rule rarel
 
 The model's time is capped by the budget: 4.5 s per attempt, one retry, 7.5 s in all, then the keyword rules. This was checked on the real runtime: with the timeout set to 0.5 s, each attempt stopped at 0.51 s and the report fell back to rules. In the final live runs the Worker's own wall time (from `wrangler tail`) peaked at 6.8 s, and the slowest call measured from my machine took 7.0 s. In one earlier run, four calls in a row took 10.5 to 15.5 s from my machine, although each was answered by the model inside the budget. That extra time was outside the Worker (the network or Cloudflare starting the Worker), so it cannot be fixed in code; it did not happen again.
 
+## Bonus items
+
+| Item | Built | How |
+|---|---|---|
+| Replay | Yes | "Replay the last 30 days" on the map: a time slider that plays day by day. A report is drawn on a day if it was received by then and not yet fixed. It uses the public list the map already has, so it makes no extra request |
+| Weekly city summary | Yes | Under "This week, in short". See below |
+| Forecast | Yes | Under "Last 30 days and next 7". See below |
+| Live push | **No** | See below |
+| Deploy from GitHub | Yes, once two secrets are added | See below |
+
+**Weekly summary.** Every sentence links to the reports it is based on, and it says nothing the data does not contain. That is enforced in code, not left to the prompt:
+
+1. The server computes the week's facts: counts, types, zones and priorities, each under a key, from public reports only. The model never sees a citizen's own words, so a report cannot slip instructions into the summary.
+2. The model cites fact keys, not report ids. The server turns keys into the report ids behind them, so a link can only point to reports the facts contain.
+3. Every sentence is checked: the keys must exist, and every number it writes must appear in the facts it cites (or in the week's dates). Failing sentences are dropped. If fewer than 2 survive, or the model is off or fails, plain rules write the summary from the same facts, and the page says so.
+4. It is written by the first visit of the day and stored (`summaries`, migration 0007), so later visits cost no model call.
+
+Limit: a number written as a word ("five") is not caught by the check. That is why the urgent total is its own fact: the model first wrote "Five urgent reports" by counting the 5 examples it was given, when the real total was 6.
+
+**Forecast.** Expected reports per zone for the next 7 days: the average day of the last 21 complete days, times 7. To show how far to trust it, the same method predicts last week from the 3 weeks before it, and the page shows that forecast next to what really happened (for example "10.3 / 6"). It is a plain average, chosen because it is easy to check; with only 30 days of history a seasonal model would be guessing.
+
+**Live push: not built.** The map polls every 10 seconds, which the brief accepts. Push on Cloudflare means a long-lived connection (server-sent events or a WebSocket). In a Python Worker on the free plan, a connection that checks D1 every few seconds keeps using CPU for as long as it is open, and sign-in alone already uses more than the stated 10 ms. The proper tool (Durable Objects with WebSocket hibernation) is a second service to run and test. I chose not to risk the must-haves for it.
+
+**Deploy from GitHub.** `.github/workflows/deploy.yml` runs the backend tests and the frontend typecheck and build on every push and pull request. On `main`, only if they pass, it applies new migrations, deploys and runs the smoke check against the live site. To switch it on, add two repository secrets (Settings → Secrets and variables → Actions):
+
+- `CLOUDFLARE_ACCOUNT_ID`: the account id from the Cloudflare dashboard (Workers & Pages, right-hand side).
+- `CLOUDFLARE_API_TOKEN`: create it under My Profile → API Tokens with the "Edit Cloudflare Workers" template, plus the permission Account → D1 → Edit.
+
 ## Decisions
 
 - **Python Worker, standard library only.** The backend needs no third-party packages, so nothing is bundled into the Worker. `pywrangler` (the bundling tool for Python Workers) cannot build its Pyodide environment on Windows; with no packages, plain `wrangler` deploys it on any OS. The `disable_python_external_sdk` compatibility flag makes the runtime use its built-in `workers` module.
@@ -195,13 +228,14 @@ The model's time is capped by the budget: 4.5 s per attempt, one retry, 7.5 s in
 
 ## What is missing
 
-- **Bonus items: not built.** No replay slider, weekly AI summary, forecast or deploy-from-GitHub. Updates use polling (every 10 seconds on the map), not live push.
+- **Live push** (the one bonus item not built; see "Bonus items"). Updates use polling every 10 seconds.
+- **The example data has fixed dates** (late September to 24 October 2026). As days pass, it slides out of the 30 day windows: the chart, replay, forecast and weekly summary show less of it each day, and only new reports fill them.
 - **The model reads the text only.** The photo is stored and shown to staff, but not sent to the model, and the contract's `photo_url` is accepted and ignored.
 - **Duplicates are word overlap.** Two reports of the same pothole in different words, or in Sinhala and English, are not matched. Duplicates are offered to staff; the citizen is not told at report time.
 - **Chart days are UTC dates**, not Colombo days: settings have no time zone yet. A report at 3 am in Colombo counts on the previous day.
 - **No password reset by email.** The free stack has no email service; an admin sets a new password on the People screen.
 - **No paging.** The audit log shows the last 300 entries, the public list at most 1,000 reports.
-- **No frontend unit tests.** The frontend is checked by the TypeScript compiler and by screenshots at laptop and 390 px width (headless Edge through the DevTools protocol), not by automated tests. The backend has 250 tests.
+- **No frontend unit tests.** The frontend is checked by the TypeScript compiler and by screenshots at laptop and 390 px width (headless Edge through the DevTools protocol), not by automated tests. The backend has 266 tests.
 - **Rate limits are per address**, so people behind one shared mobile address share the 5 reports a minute.
 - **New settings reach open pages on their next load.** The map reads type names and counter names once when it opens.
 - **English only** on screen. The keyword rules know some Sinhala and Tamil words; the screens do not.

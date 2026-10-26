@@ -1,7 +1,17 @@
 // Every call has a timeout. Reads retry once on a network failure; writes never retry,
 // so a slow connection cannot send the same report twice.
 
-import type { CityConfig, CreatedReport, DailyCount, FollowData, PublicReport, Stats, Zone } from "./types";
+import type {
+  CityConfig,
+  CreatedReport,
+  DailyCount,
+  FollowData,
+  Forecast,
+  PublicReport,
+  Stats,
+  WeeklySummaryData,
+  Zone,
+} from "./types";
 
 const READ_TIMEOUT_MS = 8000;
 const WRITE_TIMEOUT_MS = 20000; // a report waits for triage, which may take up to about 8 s
@@ -56,6 +66,9 @@ export const api = {
   zones: () => get<{ zones: Zone[] }>("/api/zones").then((r) => r.zones),
   stats: () => get<Stats>("/api/stats"),
   daily: (zone: string) => get<{ days: DailyCount[] }>(`/api/stats/daily${query({ zone })}`).then((r) => r.days),
+  forecast: () => get<Forecast>("/api/stats/forecast"),
+  // The first visit of the day may wait for the model, so it gets the longer write timeout.
+  summary: () => request<WeeklySummaryData>("/api/summary/weekly", {}, WRITE_TIMEOUT_MS),
   reports: (filters: Record<string, string> = {}) =>
     get<{ reports: PublicReport[] }>(`/api/reports${query(filters)}`).then((r) => r.reports),
   photo: (id: string, token?: string) =>

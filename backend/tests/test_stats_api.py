@@ -1,6 +1,9 @@
-"""The 30 day chart: reports and fixes per day, for the city and per zone."""
+"""The 30 day chart (reports and fixes per day, city and zones) and the 7 day forecast."""
+
+import pytest
 
 from streetwise.app import handle
+from streetwise.forecast import forecast_zone
 from streetwise.web import ApiRequest
 from support import SqliteDatabase, make_services, new_report
 
@@ -36,3 +39,26 @@ async def test_a_new_report_counts_today_and_a_rejected_one_does_not(db: SqliteD
 
 async def test_an_unknown_zone_is_refused(db: SqliteDatabase) -> None:
     assert (await daily(db, "Z-99")).status == 400
+
+
+def test_the_forecast_is_the_recent_daily_average_times_seven() -> None:
+    steady = forecast_zone([2] * 28)
+    assert steady == {"expected": 14.0, "last_week": {"predicted": 14.0, "actual": 14, "error": 0.0}}
+
+
+def test_the_forecast_shows_how_wrong_it_was_last_week() -> None:
+    busier_last_week = forecast_zone([1] * 21 + [3] * 7)  # predicted 7, really 21
+    assert busier_last_week["last_week"] == {"predicted": 7.0, "actual": 21, "error": 14.0}
+    assert busier_last_week["expected"] == round((14 * 1 + 7 * 3) / 21 * 7, 1)
+
+
+def test_the_forecast_needs_four_weeks_of_days() -> None:
+    with pytest.raises(ValueError):
+        forecast_zone([1] * 10)
+
+
+async def test_the_forecast_covers_every_zone_and_leaves_out_today(db: SqliteDatabase) -> None:
+    body = (await handle(ApiRequest("GET", "/api/stats/forecast"), make_services(db))).body
+    assert (body["from"], body["to"]) == ("2026-09-27", "2026-10-24")  # 28 complete days before 25 Oct
+    assert [zone["id"] for zone in body["zones"]] == list(ZONES)
+    assert sum(zone["expected"] for zone in body["zones"]) > 0

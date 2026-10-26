@@ -20,7 +20,8 @@ def extract_content(output: Any) -> Any:
         return None
 
 
-def _to_dict(content: Any) -> dict[str, Any] | None:
+def content_to_dict(content: Any) -> dict[str, Any] | None:
+    """The JSON object in a model answer, whether it came as a dict or as text."""
     if isinstance(content, dict):
         return content
     if not isinstance(content, str):
@@ -43,7 +44,7 @@ def _is_number(value: Any) -> bool:
 def parse_decision(output: Any, allowed_types: list[str], allowed_sizes: list[str]) -> Decision | None:
     """Strict: anything outside the allowed values means the model output is not used.
     This is also the defence against prompt injection changing the output shape."""
-    value = _to_dict(extract_content(output))
+    value = content_to_dict(extract_content(output))
     if value is None:
         return None
 
