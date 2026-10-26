@@ -243,4 +243,11 @@ Limit: a number written as a word ("five") is not caught by the check. That is w
 
 ## Logins for marking
 
-_To be added: 1 staff and 1 admin account made only for marking._
+Made only for marking, on the live site: https://streetwise.krishan-dev.workers.dev/staff
+
+| Role | Email | Password | Can do |
+|---|---|---|---|
+| Admin | `admin@gmail.com` | `admin12345678` | Everything: queue and reviews, plus zones, settings, audit log and people |
+| Staff | `staff@gmail.com` | `staff12345678` | Queue, review actions (approve, edit, reject, merge), mark in progress and fixed |
+
+These accounts exist only for marking and will be removed after the result. No real email is sent to these addresses; Streetwise sends no email.
