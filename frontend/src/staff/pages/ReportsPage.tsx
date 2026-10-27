@@ -10,9 +10,10 @@ import { type ReviewAction, staffApi } from "../staffApi";
 const REFRESH_MS = 15_000;
 const STATUSES = ["published", "in_progress", "fixed"] as const;
 
-function ReportRow({ report, label, busy, onAct }: {
+function ReportRow({ report, label, zone, busy, onAct }: {
   report: PublicReport;
   label: string;
+  zone: string;
   busy: boolean;
   onAct: (action: ReviewAction) => void;
 }) {
@@ -25,7 +26,7 @@ function ReportRow({ report, label, busy, onAct }: {
         </Link>
         <span className="report-row-text">{report.text}</span>
         <span className="report-row-meta">
-          {STATUS_NAMES[report.status]} · {report.zone} · {timeAgo(report.created_at)}
+          {STATUS_NAMES[report.status]} · {zone} · {timeAgo(report.created_at)}
           {report.voices > 1 && ` · ${report.voices} people`}
         </span>
       </span>
@@ -54,6 +55,7 @@ export function ReportsPage({ config }: { config: CityConfig }) {
   const zones = usePolling(api.zones, 60_000);
   const reports = usePolling(() => api.reports({ zone, status, type }), REFRESH_MS);
   const labels = useMemo(() => typeLabels(config.report_types), [config]);
+  const zoneNames = useMemo(() => Object.fromEntries((zones.data ?? []).map((z) => [z.id, z.name])), [zones.data]);
   const { refresh } = reports;
 
   useEffect(refresh, [zone, status, type, refresh]);
@@ -112,7 +114,8 @@ export function ReportsPage({ config }: { config: CityConfig }) {
           <ul className="report-list">
             {reports.data.map((report) => (
               <li key={report.id}>
-                <ReportRow report={report} label={labels[report.type] ?? report.type} busy={busyId === report.id}
+                <ReportRow report={report} label={labels[report.type] ?? report.type}
+                  zone={zoneNames[report.zone] ?? report.zone} busy={busyId === report.id}
                   onAct={(action) => act(report, action)} />
               </li>
             ))}
